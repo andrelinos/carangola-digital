@@ -1,9 +1,4 @@
-import { notFound, redirect } from 'next/navigation'
-import { getServerSession } from 'next-auth/next'
-import { getProfileData } from '@/app/server/get-profile-data'
-import { verifyAdmin } from '@/app/server/verify-admin.server'
-import { authOptions } from '@/lib/auth'
-import { BeaconContent } from './_components/beacon-content'
+import { redirect } from 'next/navigation'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -11,27 +6,5 @@ interface PageProps {
 
 export default async function BeaconPage({ params }: PageProps) {
   const { slug } = await params
-  const session = await getServerSession(authOptions)
-
-  if (!session?.user?.id) {
-    redirect('/acesso')
-  }
-
-  const profile = await getProfileData(slug, session.user.id)
-
-  if (!profile) {
-    notFound()
-  }
-
-  const isOwner = profile.userId === session.user.id
-  const isProfileAdmin = Boolean(
-    profile.admins?.some(admin => admin.userId === session.user.id)
-  )
-  const isSystemAdmin = await verifyAdmin()
-
-  if (!isOwner && !isProfileAdmin && !isSystemAdmin) {
-    redirect('/dashboard/business')
-  }
-
-  return <BeaconContent slug={slug} profile={profile} />
+  redirect(`/business/${slug}#mapa-negocio`)
 }

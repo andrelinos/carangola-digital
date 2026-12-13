@@ -74,6 +74,8 @@ import {
 import { authOptions } from '@/lib/auth'
 import { getPlanConfig } from '@/utils/get-plan-config'
 import { BusinessGallery } from './_components/business-gallery'
+import { BusinessLocationMap } from './_components/business-location-map'
+import { BusinessOwnerBar } from './_components/business-owner-bar'
 import { StickyCta } from './_components/sticky-cta'
 import { ContentProfile } from './content'
 
@@ -107,7 +109,7 @@ export default async function BusinessId({ params }: Props) {
   if (!profileData) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <h1 className="font-bold text-2xl">Perfil não encontrado</h1>
+        <h1 className="text-2xl font-bold">Perfil não encontrado</h1>
         <Link href="/business" className="text-accent-purple">
           Voltar para a página inicial
         </Link>
@@ -128,6 +130,22 @@ export default async function BusinessId({ params }: Props) {
         totalVisits={profileData?.totalVisits}
         canViewStats={canViewStats}
       >
+        {canEdit && profileData.id && (
+          <BusinessOwnerBar
+            profileId={profileData.id}
+            initialIsFeatured={Boolean(profileData.isFeatured)}
+            initialIsBeaconActive={Boolean(
+              profileData.isBeaconActive ||
+                (profileData.beaconActiveIndexes &&
+                  profileData.beaconActiveIndexes.length > 0)
+            )}
+            hasLocation={Boolean(
+              profileData.businessAddresses?.some(
+                addr => addr.latitude && addr.longitude
+              )
+            )}
+          />
+        )}
         <BusinessHero
           profileData={profileData}
           planConfig={planConfig}
@@ -166,10 +184,10 @@ export default async function BusinessId({ params }: Props) {
                       <Sparkles className="size-6 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="flex-1 text-center sm:text-left">
-                      <h3 className="font-bold text-blue-950 text-lg dark:text-blue-100">
+                      <h3 className="text-lg font-bold text-blue-950 dark:text-blue-100">
                         Potencialize seu perfil!
                       </h3>
-                      <p className="mt-1 text-blue-800/80 text-sm dark:text-blue-200/70">
+                      <p className="mt-1 text-sm text-blue-800/80 dark:text-blue-200/70">
                         Faça um upgrade para adicionar uma galeria de fotos
                         atrativa, conectar todas as suas redes e destacar seu
                         negócio no topo das buscas.
@@ -178,7 +196,7 @@ export default async function BusinessId({ params }: Props) {
                     <div className="shrink-0">
                       <Link
                         href="/dashboard/assinatura"
-                        className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-sm text-white transition-all hover:bg-blue-700 hover:shadow-md dark:bg-blue-600 dark:hover:bg-blue-500"
+                        className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700 hover:shadow-md dark:bg-blue-600 dark:hover:bg-blue-500"
                       >
                         Ver Benefícios
                       </Link>
@@ -229,7 +247,7 @@ export default async function BusinessId({ params }: Props) {
                     <span className="font-bold text-blue-900 dark:text-blue-100">
                       Reivindicar esta empresa
                     </span>
-                    <p className="text-blue-800/70 text-xs dark:text-blue-200/60">
+                    <p className="text-xs text-blue-800/70 dark:text-blue-200/60">
                       Você é o dono deste negócio? Verifique e gerencie suas
                       informações.
                     </p>
@@ -239,6 +257,9 @@ export default async function BusinessId({ params }: Props) {
             </div>
           </div>
         </div>
+
+        {/* Bottom Static / Editable Map Section */}
+        <BusinessLocationMap profileData={profileData} canEdit={canEdit} />
       </ContentProfile>
 
       <FooterProfile profileData={profileData} isOwner={isOwner} />
