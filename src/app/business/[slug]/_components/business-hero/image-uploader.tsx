@@ -1,21 +1,27 @@
+'use client'
+
 import clsx from 'clsx'
-import { Camera } from 'lucide-react'
+import { Camera, Check, Crop as CropIcon, Loader2 } from 'lucide-react'
 import Image from 'next/image'
-import {
-  type ChangeEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import ReactCrop, {
   type Crop,
   centerCrop,
   makeAspectCrop,
   type PixelCrop,
 } from 'react-image-crop'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { compressImage } from '@/utils/compress-image'
+import { validateImageFile } from '@/utils/validate-image-file'
 
 interface ImageUploaderProps {
   label: string
@@ -36,21 +42,16 @@ async function getCroppedImg(
   const scaleX = image.naturalWidth / image.width
   const scaleY = image.naturalHeight / image.height
 
-  canvas.width = Math.floor(crop.width * scaleX)
-  canvas.height = Math.floor(crop.height * scaleY)
+  canvas.width = Math.max(1, Math.floor(crop.width * scaleX))
+  canvas.height = Math.max(1, Math.floor(crop.height * scaleY))
 
   const ctx = canvas.getContext('2d')
-  if (!ctx) {
-    return null
-  }
-
-  const cropX = crop.x * scaleX
-  const cropY = crop.y * scaleY
+  if (!ctx) return null
 
   ctx.drawImage(
     image,
-    cropX,
-    cropY,
+    crop.x * scaleX,
+    crop.y * scaleY,
     crop.width * scaleX,
     crop.height * scaleY,
     0,
@@ -63,32 +64,10 @@ async function getCroppedImg(
     canvas.toBlob(resolve, 'image/jpeg', 0.95)
   })
 
-  if (!blob) {
-    return null
-  }
+  if (!blob) return null
 
   const uncompressedFile = new File([blob], fileName, { type: 'image/jpeg' })
-
-  const compressedFile = await compressImage(uncompressedFile)
-
-  return compressedFile
-}
-
-// Função auxiliar para debounce (evitar execuções excessivas ao arrastar o crop)
-function useDebounceEffect(
-  fn: () => void,
-  waitTime: number,
-  deps: React.DependencyList
-) {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      fn()
-    }, waitTime)
-
-    return () => {
-      clearTimeout(t)
-    }
-  }, [fn, waitTime, ...deps])
+  return compressImage(uncompressedFile)
 }
 
 export function ImageUploader({
@@ -101,120 +80,274 @@ export function ImageUploader({
   container,
 }: ImageUploaderProps) {
   const [imgSrc, setImgSrc] = useState('')
+  const [croppedPreviewUrl, setCroppedPreviewUrl] = useState<string | null>(
+    null
+  )
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false)
+  const [isApplyingCrop, setIsApplyingCrop] = useState(false)
   const [crop, setCrop] = useState<Crop>()
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
 
-  const previewCanvasRef = useRef<HTMLCanvasElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  function onSelectFile(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files && e.target.files.length > 0) {
-      setCrop(undefined)
-      const reader = new FileReader()
-      reader.addEventListener('load', () =>
-        setImgSrc(reader.result?.toString() || '')
-      )
-      reader.readAsDataURL(e.target.files[0])
+  useEffect(() => {
+    return () => {
+      if (croppedPreviewUrl) {
+        URL.revokeObjectURL(croppedPreviewUrl)
+      }
     }
+  }, [croppedPreviewUrl])
+
+  async function onSelectFile(e: ChangeEvent<HTMLInputElement>) {
+    const selectedFile = e.target.files?.[0]
+    e.target.value = ''
+    if (!selectedFile) return
+
+    const validation = await validateImageFile(selectedFile)
+    if (!validation.valid) {
+      toast.error(validation.error)
+      return
+    }
+
+    setCrop(undefined)
+    setCompletedCrop(undefined)
+    const reader = new FileReader()
+    reader.addEventListener('load', () => {
+      setImgSrc(reader.result?.toString() || '')
+      setIsCropModalOpen(true)
+    })
+    reader.readAsDataURL(selectedFile)
   }
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     const { width, height } = e.currentTarget
-    const newCrop = centerCrop(
+    const initialCrop = centerCrop(
       makeAspectCrop({ unit: '%', width: 90 }, aspectRatio, width, height),
       width,
       height
     )
-    setCrop(newCrop)
+    setCrop(initialCrop)
+    setCompletedCrop({
+      unit: 'px',
+      x: (initialCrop.x / 100) * width,
+      y: (initialCrop.y / 100) * height,
+      width: (initialCrop.width / 100) * width,
+      height: (initialCrop.height / 100) * height,
+    })
   }
 
-  const handleCropComplete = useCallback(async () => {
-    if (completedCrop?.width && completedCrop?.height && imgRef.current) {
+  async function handleApplyCrop() {
+    if (!completedCrop?.width || !completedCrop?.height || !imgRef.current) {
+      toast.error('Selecione uma área válida para recortar.')
+      return
+    }
+
+    setIsApplyingCrop(true)
+    try {
       const croppedFile = await getCroppedImg(
         imgRef.current,
         completedCrop,
         'cropped-image.jpeg'
       )
-      onCropComplete(croppedFile)
-    }
-  }, [completedCrop, onCropComplete])
 
-  useDebounceEffect(handleCropComplete, 100, [completedCrop])
+      if (!croppedFile) {
+        toast.error('Não foi possível processar a imagem.')
+        return
+      }
+
+      if (croppedPreviewUrl) {
+        URL.revokeObjectURL(croppedPreviewUrl)
+      }
+
+      const nextPreviewUrl = URL.createObjectURL(croppedFile)
+      setCroppedPreviewUrl(nextPreviewUrl)
+      onCropComplete(croppedFile)
+      setIsCropModalOpen(false)
+    } catch {
+      toast.error('Erro ao recortar a imagem.')
+    } finally {
+      setIsApplyingCrop(false)
+    }
+  }
+
+  const displayImageUrl = croppedPreviewUrl || initialImageUrl
 
   return (
-    <div className={clsx('flex flex-col', container)}>
-      <label
-        htmlFor=""
-        className="w-full text-center font-medium text-sm text-zinc-700"
-      >
+    <div className={clsx('flex flex-col gap-2.5', container)}>
+      <span className="text-card-foreground text-sm font-semibold">
         {label}
-      </label>
-      <div className="mt-2">
-        {imgSrc ? (
-          <div className={clsx('flex flex-col items-center gap-4', className)}>
-            <ReactCrop
-              crop={crop}
-              onChange={(_, percentCrop) => setCrop(percentCrop)}
-              onComplete={c => setCompletedCrop(c)}
-              aspect={aspectRatio}
-              minWidth={150}
-              className="h-auto max-h-96"
-            >
-              {/** biome-ignore lint/performance/noImgElement: react-image-crop requires a native img element */}
+      </span>
+
+      {/* Bounded Preview Card */}
+      <div
+        className={clsx(
+          'group border-border bg-secondary/40 hover:border-primary/50 relative flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors',
+          className
+        )}
+      >
+        {displayImageUrl ? (
+          <>
+            {croppedPreviewUrl ? (
+              // biome-ignore lint/performance/noImgElement: blob URL preview from cropped file
               <img
-                ref={imgRef}
-                alt="Recortar imagem"
-                src={imgSrc}
-                onLoad={onImageLoad}
-                className="max-h-46 w-full object-contain"
+                src={croppedPreviewUrl}
+                alt={`Prévia de ${label}`}
+                className="h-full w-full object-contain p-2"
               />
-            </ReactCrop>
-            <Button
-              variant="link"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              Trocar Imagem
-            </Button>
-          </div>
+            ) : (
+              <Image
+                src={displayImageUrl}
+                alt={`Imagem atual de ${label}`}
+                fill
+                className="object-cover"
+              />
+            )}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl text-xs font-semibold shadow-md"
+              >
+                <Camera className="mr-1.5 size-3.5" />
+                Alterar {label.toLowerCase()}
+              </Button>
+            </div>
+            {croppedPreviewUrl && (
+              <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
+                <Check className="size-3" />
+                Pronta para salvar
+              </span>
+            )}
+          </>
         ) : (
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className={clsx(
-              'relative flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-slate-200 border-dashed bg-slate-50 text-slate-500 transition-colors hover:border-blue-400 hover:bg-blue-50',
-              className
-            )}
-            style={{ aspectRatio }}
+            className="flex h-full w-full cursor-pointer flex-col items-center justify-center p-4 text-center"
           >
-            {initialImageUrl && (
-              <Image
-                src={initialImageUrl}
-                alt="Imagem atual"
-                fill
-                className="rounded-xl object-cover opacity-30 grayscale transition-all hover:opacity-40 hover:grayscale-0"
-              />
-            )}
-            <div className="relative z-10 flex flex-col items-center p-4 text-center">
-              <Camera size={32} className="text-slate-400" />
-              <p className="mt-2 font-semibold text-slate-700">
-                Alterar {label.toLowerCase()}
-              </p>
-              {recommendation && (
-                <p className="mt-1 text-slate-500 text-xs">{recommendation}</p>
-              )}
+            <div className="bg-primary/10 text-primary mb-2 flex size-11 items-center justify-center rounded-xl">
+              <Camera className="size-5" />
             </div>
+            <p className="text-foreground text-sm font-semibold">
+              Enviar {label.toLowerCase()}
+            </p>
+            {recommendation && (
+              <p className="text-muted-foreground mt-1 text-xs">
+                {recommendation}
+              </p>
+            )}
           </button>
         )}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={onSelectFile}
-          className="hidden"
-        />
-        <canvas ref={previewCanvasRef} style={{ display: 'none' }} />
       </div>
+
+      {/* Action Buttons below preview */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {recommendation && (
+          <span className="text-muted-foreground text-xs">
+            {recommendation}
+          </span>
+        )}
+        <div className="ml-auto flex items-center gap-2">
+          {imgSrc && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCropModalOpen(true)}
+              className="h-8 rounded-lg px-2.5 text-xs"
+            >
+              <CropIcon className="mr-1.5 size-3.5" />
+              Recortar
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            className="h-8 rounded-lg px-3 text-xs"
+          >
+            <Camera className="mr-1.5 size-3.5" />
+            {displayImageUrl ? 'Trocar' : 'Escolher'}
+          </Button>
+        </div>
+      </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        onChange={onSelectFile}
+        className="hidden"
+      />
+
+      {/* Dedicated Crop Modal */}
+      <Dialog open={isCropModalOpen} onOpenChange={setIsCropModalOpen}>
+        <DialogContent className="border-border bg-card max-w-xl gap-4 p-6 sm:rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-card-foreground">
+              Recortar {label}
+            </DialogTitle>
+            <DialogDescription>
+              Arraste as bordas para ajustar o enquadramento ideal.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="border-border bg-muted/60 flex max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-xl border p-3">
+            {imgSrc && (
+              <ReactCrop
+                crop={crop}
+                onChange={(_, percentCrop) => setCrop(percentCrop)}
+                onComplete={c => setCompletedCrop(c)}
+                aspect={aspectRatio}
+                minWidth={80}
+                className="max-h-[54vh]"
+              >
+                {/** biome-ignore lint/performance/noImgElement: react-image-crop requires a native img element */}
+                <img
+                  ref={imgRef}
+                  alt={`Recortar ${label}`}
+                  src={imgSrc}
+                  onLoad={onImageLoad}
+                  className="max-h-[54vh] max-w-full object-contain"
+                />
+              </ReactCrop>
+            )}
+          </div>
+
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsCropModalOpen(false)}
+              disabled={isApplyingCrop}
+              className="rounded-xl"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              onClick={handleApplyCrop}
+              disabled={isApplyingCrop}
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-semibold"
+            >
+              {isApplyingCrop ? (
+                <>
+                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  Processando...
+                </>
+              ) : (
+                <>
+                  <Check className="mr-2 size-4" />
+                  Aplicar recorte
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
