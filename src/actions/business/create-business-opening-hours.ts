@@ -1,7 +1,7 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
-
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { authorizeProfileUpdate } from '../_helpers/business.helper'
 
 interface OpeningHours {
@@ -36,6 +36,7 @@ export async function createBusinessOpeningHours(formData: FormData) {
       updatedAt: Timestamp.now().toMillis(),
     })
 
+    invalidateBusinessSearchCache()
     return true
   } catch (_error) {
     return false

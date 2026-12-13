@@ -4,6 +4,7 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { db } from '@/lib/firebase'
 
 interface SubmitRatingProps {
@@ -83,6 +84,7 @@ export async function submitRating({
       })
     })
 
+    invalidateBusinessSearchCache()
     revalidatePath(`/business/${slug}`)
     return { success: true }
   } catch (error) {

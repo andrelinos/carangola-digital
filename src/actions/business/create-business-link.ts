@@ -5,6 +5,7 @@ import { getServerSession } from 'next-auth/next'
 import { checkIfSlugExists } from '@/app/server/check-if-slug-exists'
 import { generateJsonFile } from '@/app/server/generate-json-file'
 import { authOptions } from '@/lib/auth'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { db } from '@/lib/firebase'
 import { generateKeywords } from '@/utils/generate-keywords'
 import { kebabToPhrase } from '@/utils/kebab-to-phrase'
@@ -81,6 +82,7 @@ export async function createBusinessLink({ link, name, userId }: Props) {
       })
     }
 
+    invalidateBusinessSearchCache()
     return { success: true }
   } catch (_error: any) {
     return {

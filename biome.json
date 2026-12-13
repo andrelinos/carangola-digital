@@ -36,21 +36,17 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "style": {
-        "recommended": true
+        "preset": "recommended"
       },
       "suspicious": {
         "noExplicitAny": "off"
       },
       "nursery": {
-        "useSortedClasses": {
+        "useTailwindSortedClasses": {
           "level": "error",
-          "fix": "safe",
-          "options": {
-            "attributes": ["className"],
-            "functions": ["clsx", "cva", "tw", "cn"]
-          }
+          "fix": "safe"
         }
       }
     }
@@ -70,5 +66,10 @@
   },
   "files": {
     "includes": ["**", "!dist", "!build", "!node_modules", "!.next"]
+  },
+  "tailwind": {
+    "attributes": ["class", "className"],
+    "mergeFunctions": ["clsx", "tw", "cn"],
+    "variantFunctions": ["cva"]
   }
 }

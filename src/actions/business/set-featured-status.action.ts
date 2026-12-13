@@ -4,6 +4,7 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { requireAdmin } from '@/app/server/verify-admin.server'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { db } from '@/lib/firebase'
 
 export type SetFeaturedStatusInput = {
@@ -61,8 +62,9 @@ export async function setFeaturedStatus({
 
     await profileRef.update(updatePayload)
 
-    // Invalida o cache da página de destaques
+    // Invalida o cache da página de destaques e da busca
     revalidateTag('featured-profiles', 'max')
+    invalidateBusinessSearchCache()
     revalidatePath('/business')
     revalidatePath('/dashboard/todos-negocios')
 

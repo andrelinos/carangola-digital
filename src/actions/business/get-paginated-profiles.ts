@@ -58,16 +58,19 @@ export async function getPaginatedProfiles(
       snapshot.docs.map(async doc => {
         const data = doc.data()
 
-        // Proteção contra caminhos de imagem indefinidos
-        const imagePath =
-          data.logoImagePath || data.coverImagePath || data.imagePath || null
+        let imageUrl: string | null =
+          data.logoImageUrl || data.coverImageUrl || null
 
-        let imageUrl = null
-        if (imagePath) {
-          try {
-            imageUrl = await getDownloadURLFromPath(imagePath)
-          } catch (_e) {
-            console.warn(`Could not get image URL for ${doc.id}:`, imagePath)
+        if (!imageUrl) {
+          const imagePath =
+            data.logoImagePath || data.coverImagePath || data.imagePath || null
+
+          if (imagePath) {
+            try {
+              imageUrl = (await getDownloadURLFromPath(imagePath)) ?? null
+            } catch (_e) {
+              console.warn(`Could not get image URL for ${doc.id}:`, imagePath)
+            }
           }
         }
 

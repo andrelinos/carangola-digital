@@ -3,9 +3,8 @@
 import { randomUUID } from 'node:crypto'
 import { FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
-import { getServerSession } from 'next-auth/next'
-import { authOptions } from '@/lib/auth'
-import { db, storage } from '@/lib/firebase'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
+import { getDownloadURLFromPath, storage } from '@/lib/firebase'
 import { generateKeywords } from '@/utils/generate-keywords'
 
 import { authorizeProfileUpdate } from '../_helpers/business.helper'
@@ -80,11 +79,20 @@ export async function saveProfile(formData: FormData) {
       .replace(/\p{M}/gu, '')
       .toLowerCase()
       .trim()
+    const categoryKeywords = Array.isArray(categories)
+      ? categories.flatMap(cat =>
+          typeof cat === 'string' ? generateKeywords(cat) : []
+        )
+      : []
     const keywords = [
-      ...new Set([...generateKeywords(normalizedName), profileId]),
+      ...new Set([
+        ...generateKeywords(normalizedName),
+        ...categoryKeywords,
+        profileId,
+      ]),
     ]
 
-    const updateData: { [key: string]: any } = {
+    const updateData: Record<string, unknown> = {
       name,
       categories,
       keywords,
@@ -95,12 +103,17 @@ export async function saveProfile(formData: FormData) {
 
     if (newCoverPath) {
       updateData.coverImagePath = newCoverPath
+      const coverUrl = await getDownloadURLFromPath(newCoverPath)
+      if (coverUrl) updateData.coverImageUrl = coverUrl
     }
     if (newLogoPath) {
       updateData.logoImagePath = newLogoPath
+      const logoUrl = await getDownloadURLFromPath(newLogoPath)
+      if (logoUrl) updateData.logoImageUrl = logoUrl
     }
 
     await profileRef.update(updateData)
+    invalidateBusinessSearchCache()
 
     if (currentData?.slug) {
       revalidatePath(`/business/${currentData.slug}`)

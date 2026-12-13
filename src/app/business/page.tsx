@@ -59,46 +59,42 @@ interface PageProps {
 
 export default async function BusinessLandingPage(props: PageProps) {
   const searchParams = await props.searchParams
-  const session = await getServerSession(authOptions)
-  const featuredProfiles = await getFeaturedProfiles()
 
   const category = (searchParams.cat as string) || 'Todos'
   const searchTerm = (searchParams.q as string) || ''
   const distance = (searchParams.dist as string) || 'any'
 
+  const parsedDistance = distance !== 'any' ? Number(distance) : null
+  const distanceKm =
+    parsedDistance !== null &&
+    Number.isFinite(parsedDistance) &&
+    parsedDistance > 0
+      ? parsedDistance
+      : null
+
+  const isSearchActive = searchTerm.trim().length >= 2 || distanceKm !== null
+  const shouldLoadFeatured = category === 'Todos' && !isSearchActive
+
   trackServerEvent('page_view', {
     page: 'business_home',
   })
 
-  // Unified Hydration: If searchTerm is present, search text. Else, search category.
-  let initialProfiles: any
-
-  if (searchTerm && searchTerm.trim().length >= 3) {
-    const searchResults = await searchBusinesses(searchTerm)
-
-    // Local filter by category if needed
-    const filteredResults =
-      category !== 'Todos'
-        ? searchResults.filter(
-            p => p.category === category || p.categories?.includes(category)
-          )
-        : searchResults
-
-    initialProfiles = {
-      profiles: filteredResults,
-      lastDocId: null,
-      hasMore: false,
-    }
-  } else {
-    initialProfiles = await getPaginatedProfiles(
-      category === 'Todos' ? null : category,
-      null,
-      12
-    )
-  }
+  const [session, featuredProfiles, initialProfiles] = await Promise.all([
+    getServerSession(authOptions),
+    shouldLoadFeatured ? getFeaturedProfiles() : Promise.resolve([]),
+    isSearchActive
+      ? searchBusinesses(searchTerm, { category, distanceKm }).then(
+          profiles => ({
+            profiles,
+            lastDocId: null,
+            hasMore: false,
+          })
+        )
+      : getPaginatedProfiles(category === 'Todos' ? null : category, null, 12),
+  ])
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="bg-background flex min-h-screen flex-col">
       {/* Hero Section */}
       <ClientHero />
 
@@ -108,14 +104,14 @@ export default async function BusinessLandingPage(props: PageProps) {
         category === 'Todos' &&
         !searchTerm && (
           <section className="relative overflow-hidden bg-slate-50 py-16 dark:bg-slate-900/50">
-            <div className="absolute inset-0 bg-[url('/images/grid.svg')] bg-center opacity-20 [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] dark:bg-[url('/images/grid-dark.svg')]" />
-            <div className="container relative mx-auto">
+            <div className="absolute inset-0 bg-[url('/images/grid.svg')] [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] bg-center opacity-20 dark:bg-[url('/images/grid-dark.svg')]" />
+            <div className="relative container mx-auto">
               <div className="mb-12 flex flex-col items-center justify-between gap-4 px-4 md:flex-row md:items-end">
                 <div className="text-center md:text-left">
-                  <h2 className="font-bold text-3xl tracking-tight lg:text-4xl">
+                  <h2 className="text-3xl font-bold tracking-tight lg:text-4xl">
                     Empresas em Destaque
                   </h2>
-                  <p className="mt-2 text-muted-foreground">
+                  <p className="text-muted-foreground mt-2">
                     Nossa curadoria com os melhores negócios da cidade.
                   </p>
                 </div>

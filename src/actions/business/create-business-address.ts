@@ -3,6 +3,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
 
 import type { BusinessAddressProps } from '@/_types/profile-data'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { authorizeProfileUpdate } from '../_helpers/business.helper'
 
 export async function createBusinessAddress(formData: FormData) {
@@ -22,6 +23,7 @@ export async function createBusinessAddress(formData: FormData) {
       updatedAt: Timestamp.now().toMillis(),
     })
 
+    invalidateBusinessSearchCache()
     return { success: true }
   } catch (_error) {
     return { success: false, error: 'Erro interno do servidor' }

@@ -8,6 +8,7 @@ import {
   plansBusinessConfig,
 } from '@/configs/plans-business'
 import { authOptions } from '@/lib/auth'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { db } from '@/lib/firebase'
 
 export async function userToggleFeaturedBusiness({
@@ -84,6 +85,7 @@ export async function userToggleFeaturedBusiness({
       updatedAt: Timestamp.now().toMillis(),
     })
 
+    invalidateBusinessSearchCache()
     revalidatePath('/dashboard/business')
     revalidatePath('/')
 

@@ -52,7 +52,7 @@ export default function SearchFormBusiness() {
     e.preventDefault()
 
     const params = new URLSearchParams()
-    if (searchTerms.trim().length >= 3) params.set('q', searchTerms.trim())
+    if (searchTerms.trim().length >= 2) params.set('q', searchTerms.trim())
     if (category && category !== 'Todos') params.set('cat', category)
     if (distance && distance !== 'any') params.set('dist', distance)
 
@@ -63,11 +63,11 @@ export default function SearchFormBusiness() {
     <div className="mx-auto flex w-full flex-col items-center gap-4 px-4 py-8 xl:px-8">
       <form
         onSubmit={onSubmit}
-        className="group relative mx-auto flex w-full flex-col gap-3 rounded-3xl bg-background/80 p-3 shadow-xl ring-1 ring-black/5 backdrop-blur-xl md:flex-row md:items-center dark:bg-slate-900/80 dark:ring-white/10"
+        className="group bg-background/80 relative mx-auto flex w-full flex-col gap-3 rounded-3xl p-3 shadow-xl ring-1 ring-black/5 backdrop-blur-xl md:flex-row md:items-center dark:bg-slate-900/80 dark:ring-white/10"
       >
         {/* Keyword Search Input */}
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
+          <Search className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-4 size-5 -translate-y-1/2 transition-colors" />
           <Input
             type="search"
             value={searchTerms}
@@ -78,7 +78,7 @@ export default function SearchFormBusiness() {
         </div>
 
         {/* Divider */}
-        <div className="hidden h-8 w-px bg-border md:block"></div>
+        <div className="bg-border hidden h-8 w-px md:block"></div>
 
         {/* Category Select - Combobox */}
         <div className="relative flex items-center md:w-56">
@@ -88,7 +88,7 @@ export default function SearchFormBusiness() {
                 variant="ghost"
                 role="combobox"
                 aria-expanded={openCategory}
-                className="h-14 w-full justify-between border-none bg-transparent px-3 font-normal text-muted-foreground shadow-none ring-0 hover:bg-transparent focus:ring-0"
+                className="text-muted-foreground h-14 w-full justify-between border-none bg-transparent px-3 font-normal shadow-none ring-0 hover:bg-transparent focus:ring-0"
               >
                 <div className="flex w-full items-center gap-2 overflow-hidden">
                   <LayoutGrid className="size-5 shrink-0" />
@@ -133,13 +133,13 @@ export default function SearchFormBusiness() {
         </div>
 
         {/* Divider */}
-        <div className="hidden h-8 w-px bg-border md:block"></div>
+        <div className="bg-border hidden h-8 w-px md:block"></div>
 
         {/* Distance Select */}
         <div className="relative md:w-52">
           <Select value={distance} onValueChange={setDistance}>
             <SelectTrigger className="h-14 w-full border-none bg-transparent shadow-none ring-0 focus:ring-0">
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="text-muted-foreground flex items-center gap-2">
                 <MapPin className="size-5" />
                 <SelectValue placeholder="Distância" />
               </div>
@@ -157,7 +157,7 @@ export default function SearchFormBusiness() {
         <Button
           type="submit"
           size="lg"
-          className="h-14 w-full rounded-2xl bg-primary px-8 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98] md:w-auto"
+          className="bg-primary text-primary-foreground shadow-primary/20 h-14 w-full rounded-2xl px-8 shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] md:w-auto"
         >
           Encontrar
         </Button>
