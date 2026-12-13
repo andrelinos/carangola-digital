@@ -6,6 +6,7 @@ import { getServerSession } from 'next-auth/next'
 
 import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
+import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { db } from '@/lib/firebase'
 
 /**
@@ -57,6 +58,7 @@ export async function deleteProfile(profileId: string) {
       })
     })
 
+    invalidateBusinessSearchCache()
     revalidatePath('/admin/dashboard')
     return { success: true, message: 'Perfil apagado com sucesso.' }
   } catch {

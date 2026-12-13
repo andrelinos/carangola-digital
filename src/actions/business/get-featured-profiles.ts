@@ -53,6 +53,8 @@ async function fetchFeaturedFromFirebase(): Promise<PublicProfileCardData[]> {
   const fieldsToSelect = [
     'name',
     'slug',
+    'logoImageUrl',
+    'coverImageUrl',
     'logoImagePath',
     'coverImagePath',
     'imagePath',
@@ -117,9 +119,12 @@ async function fetchFeaturedFromFirebase(): Promise<PublicProfileCardData[]> {
     limitedDocs.map(async doc => {
       const data = doc.data()
 
-      const imagePath =
-        data.logoImagePath || data.coverImagePath || data.imagePath
-      const imageUrl = await getDownloadURLFromPath(imagePath)
+      const imageUrl =
+        data.logoImageUrl ||
+        data.coverImageUrl ||
+        (await getDownloadURLFromPath(
+          data.logoImagePath || data.coverImagePath || data.imagePath
+        ))
 
       return {
         id: doc.id,

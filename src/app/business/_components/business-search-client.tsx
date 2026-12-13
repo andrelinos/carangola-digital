@@ -9,8 +9,14 @@ import {
 } from '@/actions/business/get-paginated-profiles'
 import { BusinessCard } from '@/components/business/business-card'
 
+interface InitialProfilesPayload {
+  profiles: PublicProfileCardData[]
+  lastDocId: string | null
+  hasMore: boolean
+}
+
 interface Props {
-  initialProfiles: any
+  initialProfiles: InitialProfilesPayload
   initialCategory?: string
   initialSearchTerm?: string
   initialDistance?: string
@@ -27,11 +33,6 @@ export function BusinessSearchClient({
   const router = useRouter()
   const [category, setCategory] = useState(initialCategory)
 
-  // Local state to store original search results for client-side filtering
-  const [originalSearchResults, setOriginalSearchResults] = useState<
-    PublicProfileCardData[]
-  >(initialSearchTerm ? initialProfiles.profiles : [])
-
   const [profiles, setProfiles] = useState<PublicProfileCardData[]>(
     initialProfiles.profiles
   )
@@ -45,7 +46,8 @@ export function BusinessSearchClient({
   const [loading, setLoading] = useState(false)
   const loaderRef = useRef<HTMLDivElement>(null)
 
-  const isSearchMode = initialSearchTerm.trim().length >= 3
+  const isSearchMode =
+    initialSearchTerm.trim().length >= 2 || initialDistance !== 'any'
 
   const loadMore = useCallback(async () => {
     // Disable infinite scroll if we are in text search mode
@@ -80,7 +82,6 @@ export function BusinessSearchClient({
   ) {
     prevParams.current = { initialSearchTerm, initialCategory, initialDistance }
     setProfiles(initialProfiles.profiles)
-    setOriginalSearchResults(initialSearchTerm ? initialProfiles.profiles : [])
     setProfilesLastId(initialProfiles.lastDocId)
     setProfilesHasMore(initialProfiles.hasMore)
     setCategory(initialCategory)
@@ -112,10 +113,10 @@ export function BusinessSearchClient({
       {/* Dynamic Header for Search */}
       <div className="flex flex-col items-center gap-4 text-center">
         {isSearchMode ||
-          initialCategory !== 'Todos' ||
-          initialDistance !== 'any' ? (
+        initialCategory !== 'Todos' ||
+        initialDistance !== 'any' ? (
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-primary text-sm">
+            <div className="border-primary/20 bg-primary/10 text-primary flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm">
               <Search className="size-4" />
               <p>
                 Buscando por:{' '}
@@ -138,10 +139,10 @@ export function BusinessSearchClient({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-slate-600 text-sm dark:bg-slate-800 dark:text-slate-300">
+          <div className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex size-2 rounded-full bg-primary"></span>
+              <span className="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"></span>
+              <span className="bg-primary relative inline-flex size-2 rounded-full"></span>
             </span>
             <p>Mostrando todas as empresas</p>
           </div>
@@ -158,7 +159,10 @@ export function BusinessSearchClient({
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {profiles.map((profile, i) => (
-            <BusinessCard key={`${profile.id}-${String(i)}`} profile={profile} />
+            <BusinessCard
+              key={`${profile.id}-${String(i)}`}
+              profile={profile}
+            />
           ))}
         </motion.div>
       </AnimatePresence>
@@ -170,16 +174,16 @@ export function BusinessSearchClient({
       >
         {loading && (
           <div className="flex items-center gap-3">
-            <div className="size-3 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]"></div>
-            <div className="size-3 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]"></div>
-            <div className="size-3 animate-bounce rounded-full bg-primary"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full [animation-delay:-0.3s]"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full [animation-delay:-0.15s]"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full"></div>
           </div>
         )}
 
         {!loading && !profilesHasMore && profiles.length > 0 && (
           <div className="flex flex-col items-center gap-2 text-slate-400">
             <div className="mb-2 h-px w-24 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="font-medium text-sm italic">
+            <p className="text-sm font-medium italic">
               Você chegou ao final da lista
             </p>
           </div>
