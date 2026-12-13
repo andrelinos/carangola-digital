@@ -60,39 +60,39 @@ export default function SearchFormBusiness() {
   }
 
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-4 px-4 py-8 xl:px-8">
+    <div className="mx-auto flex w-full flex-col items-center">
       <form
         onSubmit={onSubmit}
-        className="group bg-background/80 relative mx-auto flex w-full flex-col gap-3 rounded-3xl p-3 shadow-xl ring-1 ring-black/5 backdrop-blur-xl md:flex-row md:items-center dark:bg-slate-900/80 dark:ring-white/10"
+        className="group bg-background/80 relative mx-auto flex w-full flex-col gap-2 rounded-2xl p-2 shadow-md ring-1 ring-black/5 backdrop-blur-xl md:flex-row md:items-center dark:bg-slate-900/80 dark:ring-white/10"
       >
         {/* Keyword Search Input */}
         <div className="relative flex-1">
-          <Search className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-4 size-5 -translate-y-1/2 transition-colors" />
+          <Search className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-3.5 size-4 -translate-y-1/2 transition-colors" />
           <Input
             type="search"
             value={searchTerms}
             onChange={e => setSearchTerms(e.target.value)}
-            placeholder="O que você procura?"
-            className="h-14 w-full border-none bg-transparent pr-4 pl-12 text-base shadow-none ring-0 focus-visible:ring-0 md:text-lg"
+            placeholder="O que você procura? (nome, nicho ou bairro)"
+            className="h-11 w-full border-none bg-transparent pr-4 pl-10 text-sm shadow-none ring-0 focus-visible:ring-0 md:text-base"
           />
         </div>
 
         {/* Divider */}
-        <div className="bg-border hidden h-8 w-px md:block"></div>
+        <div className="bg-border hidden h-7 w-px md:block"></div>
 
         {/* Category Select - Combobox */}
-        <div className="relative flex items-center md:w-56">
+        <div className="relative flex items-center md:w-52">
           <Popover open={openCategory} onOpenChange={setOpenCategory}>
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
                 role="combobox"
                 aria-expanded={openCategory}
-                className="text-muted-foreground h-14 w-full justify-between border-none bg-transparent px-3 font-normal shadow-none ring-0 hover:bg-transparent focus:ring-0"
+                className="text-muted-foreground h-11 w-full justify-between border-none bg-transparent px-3 font-normal shadow-none ring-0 hover:bg-transparent focus:ring-0"
               >
                 <div className="flex w-full items-center gap-2 overflow-hidden">
-                  <LayoutGrid className="size-5 shrink-0" />
-                  <span className="truncate text-base">{category}</span>
+                  <LayoutGrid className="size-4 shrink-0" />
+                  <span className="truncate text-sm">{category}</span>
                 </div>
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
@@ -133,14 +133,14 @@ export default function SearchFormBusiness() {
         </div>
 
         {/* Divider */}
-        <div className="bg-border hidden h-8 w-px md:block"></div>
+        <div className="bg-border hidden h-7 w-px md:block"></div>
 
         {/* Distance Select */}
-        <div className="relative md:w-52">
+        <div className="relative md:w-48">
           <Select value={distance} onValueChange={setDistance}>
-            <SelectTrigger className="h-14 w-full border-none bg-transparent shadow-none ring-0 focus:ring-0">
-              <div className="text-muted-foreground flex items-center gap-2">
-                <MapPin className="size-5" />
+            <SelectTrigger className="h-11 w-full border-none bg-transparent shadow-none ring-0 focus:ring-0">
+              <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                <MapPin className="size-4" />
                 <SelectValue placeholder="Distância" />
               </div>
             </SelectTrigger>
@@ -156,8 +156,8 @@ export default function SearchFormBusiness() {
 
         <Button
           type="submit"
-          size="lg"
-          className="bg-primary text-primary-foreground shadow-primary/20 h-14 w-full rounded-2xl px-8 shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] md:w-auto"
+          size="default"
+          className="bg-primary text-primary-foreground shadow-primary/20 h-11 w-full rounded-xl px-6 shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] md:w-auto"
         >
           Encontrar
         </Button>

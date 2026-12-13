@@ -1,5 +1,5 @@
-import type { Metadata } from 'next'
 import { Briefcase, Search } from 'lucide-react'
+import type { Metadata } from 'next'
 import { getPaginatedServices } from '@/actions/services/get-paginated-services'
 import { searchServices } from '@/actions/services/search-services'
 import { ServicesSearchClient } from './_components/services-search-client'
@@ -45,20 +45,19 @@ export default async function ServicosPage(props: PageProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="bg-background flex min-h-screen flex-col">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary/10 via-background to-background py-14">
+      <section className="from-primary/10 via-background to-background bg-gradient-to-br pt-20 pb-6">
         <div className="container mx-auto px-4 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-primary text-sm font-semibold">
-            <Briefcase className="size-4" />
+          <div className="bg-primary/10 text-primary mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold">
+            <Briefcase className="size-3.5" />
             Marketplace de Serviços
           </div>
-          <h1 className="font-bold text-4xl tracking-tight md:text-5xl">
-            Encontre prestadores
-            <br />
+          <h1 className="text-2xl font-bold tracking-tight md:text-4xl">
+            Encontre prestadores{' '}
             <span className="text-primary">em Carangola</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground text-lg">
+          <p className="text-muted-foreground mx-auto mt-2 max-w-xl text-sm md:text-base">
             Conecte-se diretamente com profissionais locais. Diaristas,
             eletricistas, pintores, professores e muito mais.
           </p>
@@ -66,7 +65,7 @@ export default async function ServicosPage(props: PageProps) {
       </section>
 
       {/* Search + filters + grid */}
-      <section className="container mx-auto flex-1 px-4 py-10" id="resultados">
+      <section className="container mx-auto flex-1 px-4 py-5" id="resultados">
         <ServicesSearchClient
           initialResult={initialResult}
           initialCategory={category}

@@ -11,7 +11,7 @@ interface ClientFeaturedGridProps {
 export function ClientFeaturedGrid({ profiles }: ClientFeaturedGridProps) {
   return (
     <div className="relative -mx-4 px-4 sm:mx-0 sm:px-0">
-      <div className="scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto pt-4 pb-8 [scrollbar-width:none]">
+      <div className="flex snap-x snap-mandatory [scrollbar-width:none] scrollbar-none gap-4 overflow-x-auto pt-2 pb-4">
         {profiles.map((profile, index) => (
           <motion.div
             key={profile.id || profile.slug + index}
@@ -19,7 +19,7 @@ export function ClientFeaturedGrid({ profiles }: ClientFeaturedGridProps) {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.5, delay: index * 0.05 }}
-            className="min-w-[85vw] shrink-0 snap-center sm:min-w-[340px]"
+            className="min-w-[260px] shrink-0 snap-center sm:min-w-[270px]"
           >
             <BusinessCard profile={profile} />
           </motion.div>
@@ -27,7 +27,7 @@ export function ClientFeaturedGrid({ profiles }: ClientFeaturedGridProps) {
       </div>
 
       {/* Fade Edges for Desktop to indicate scroll */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-linear-to-l from-background to-transparent sm:block" />
+      <div className="from-background pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-linear-to-l to-transparent sm:block" />
     </div>
   )
 }

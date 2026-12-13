@@ -109,7 +109,7 @@ export function BusinessSearchClient({
   }, [loadMore, loading])
 
   return (
-    <div className="flex flex-col gap-8 pt-8 pb-12">
+    <div className="flex flex-col gap-5 pt-5 pb-8">
       {/* Dynamic Header for Search */}
       <div className="flex flex-col items-center gap-4 text-center">
         {isSearchMode ||
@@ -156,7 +156,7 @@ export function BusinessSearchClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98 }}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           {profiles.map((profile, i) => (
             <BusinessCard
@@ -170,7 +170,7 @@ export function BusinessSearchClient({
       {/* Loading / End Reach */}
       <div
         ref={loaderRef}
-        className="mt-12 flex flex-col items-center justify-center gap-4 py-12"
+        className="mt-6 flex flex-col items-center justify-center gap-4 py-6"
       >
         {loading && (
           <div className="flex items-center gap-3">
