@@ -1,14 +1,23 @@
 'use server'
 
 import { FieldValue } from 'firebase-admin/firestore'
+import { getServerSession } from 'next-auth/next'
 
+import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 
 export async function toggleBusinessFavorite(
-  userId: string,
+  _clientUserId: string,
   profileId: string
 ) {
-  const userRef = db.collection('users').doc(userId)
+  const session = await getServerSession(authOptions)
+  const authenticatedUserId = session?.user?.id
+
+  if (!authenticatedUserId) {
+    throw new Error('Não autorizado.')
+  }
+
+  const userRef = db.collection('users').doc(authenticatedUserId)
 
   const profileRef = db.collection('profiles').doc(profileId)
 

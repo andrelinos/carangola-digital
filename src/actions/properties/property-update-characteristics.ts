@@ -1,11 +1,8 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
-import { getServerSession } from 'next-auth/next'
-
 import type { PropertyProps } from '@/_types/property'
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 
 interface Props {
   characteristics: PropertyProps['characteristics']
@@ -16,32 +13,23 @@ export async function propertyUpdateCharacteristics({
   characteristics,
   propertyId,
 }: Props) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
+  if (!propertyId || !characteristics) {
+    return false
   }
-  const userId = user.id
+
+  const { propertyRef, error } = await authorizePropertyUpdate(propertyId)
+  if (error || !propertyRef) {
+    return false
+  }
 
   try {
-    if (!propertyId || !characteristics) {
-      throw new Error('Parâmetros ausentes')
-    }
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
-
     await propertyRef.update({
       characteristics,
       updatedAt: Timestamp.now().toMillis(),
     })
 
     return { success: true }
-  } catch (_error) {
+  } catch {
     return false
   }
 }

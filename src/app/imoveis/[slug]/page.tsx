@@ -18,6 +18,8 @@ import {
 } from './_components'
 import { PropertyDescription } from './_components/property-description'
 import { PropertyImageGallery } from './_components/property-image-gallery'
+import { PropertyLocationMap } from './_components/property-location-map'
+import { PropertyOwnerBar } from './_components/property-owner-bar'
 import { ContentProperty } from './content'
 
 interface Props {
@@ -92,7 +94,7 @@ export default async function PropertyDetailPage({
   if (!propertyData) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <h1 className="font-bold text-2xl">Imóvel não encontrado</h1>
+        <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
         <Link href="/imoveis" className="text-accent-purple">
           Voltar para a página inicial
         </Link>
@@ -106,7 +108,8 @@ export default async function PropertyDetailPage({
   )
 
   const isAdmin = await verifyAdmin()
-  const canViewStats = isOwner || isAdmin || isUserAuth
+  const canEdit = isOwner || isUserAuth || isAdmin
+  const canViewStats = canEdit
 
   if (!isOwner) {
     await increasePropertyVisits({
@@ -121,25 +124,35 @@ export default async function PropertyDetailPage({
         totalVisits={propertyData?.totalVisits}
         canViewStats={canViewStats}
       >
-        <div className="grid items-start gap-8 lg:grid-cols-3">
-          <div className="relative space-y-8 lg:col-span-2">
+        {canEdit && (
+          <PropertyOwnerBar
+            propertyId={propertyData.id}
+            initialIsFeatured={Boolean(propertyData.isFeatured)}
+            initialIsBeaconActive={Boolean(propertyData.isBeaconActive)}
+            hasLocation={Boolean(
+              propertyData.latitude && propertyData.longitude
+            )}
+          />
+        )}
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="relative space-y-5 lg:col-span-2">
             <PropertyImageGallery
               propertyData={propertyData}
               title={propertyData?.title}
               propertyId={propertyData?.id}
-              isOwner={isOwner || isUserAuth}
+              isOwner={canEdit}
             />
-            <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
               <PropertyTitle
                 propertyData={propertyData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
-              <div className="mt-4 border-slate-100 border-t pt-4">
+              <div className="border-border mt-4 border-t pt-4">
                 <PropertyPrice
                   propertyData={propertyData}
                   isOwner={isOwner}
-                  isUserAuth={isUserAuth}
+                  isUserAuth={canEdit}
                 />
               </div>
             </div>
@@ -148,28 +161,28 @@ export default async function PropertyDetailPage({
             <PropertyAddress
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
 
             {/* Details */}
             <PropertyDetails
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
 
             {/* Description */}
             <PropertyDescription
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
 
             {/* Features */}
             <PropertyFeatures
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
           </div>
           <div className="sticky top-24 flex flex-col gap-6">
@@ -177,24 +190,30 @@ export default async function PropertyDetailPage({
             <PropertyStatus
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
 
             {/* Information  */}
             <PropertyInfo
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
 
             {/* Action  */}
             <PropertyAction
               propertyData={propertyData}
               isOwner={isOwner}
-              isUserAuth={isUserAuth}
+              isUserAuth={canEdit}
             />
           </div>
         </div>
+
+        {/* Bottom Static / Editable Map Section */}
+        <PropertyLocationMap
+          propertyData={propertyData}
+          canEdit={canEdit}
+        />
       </ContentProperty>
       {/* <PropertyDetailComponentPage
         propertyData={propertyData}

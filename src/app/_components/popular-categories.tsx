@@ -59,20 +59,20 @@ const popularCategories = [
 
 export function PopularCategories() {
   return (
-    <section className="bg-slate-50 py-16 md:py-24 dark:bg-slate-900/50">
+    <section className="border-border/60 bg-secondary/40 border-b py-14 md:py-16">
       <div className="container mx-auto max-w-6xl px-4">
-        <div className="mb-12 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+        <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
           <div className="text-center md:text-left">
-            <h2 className="font-bold text-3xl text-slate-900 tracking-tight lg:text-4xl dark:text-slate-100">
+            <h2 className="text-foreground text-3xl font-bold tracking-tight lg:text-4xl">
               O que você procura?
             </h2>
-            <p className="mt-2 text-muted-foreground">
+            <p className="text-muted-foreground mt-2">
               Explore as categorias mais acessadas em Carangola.
             </p>
           </div>
           <Link
             href="/business#explorar"
-            className="flex items-center gap-2 font-semibold text-primary text-sm hover:underline"
+            className="text-primary flex items-center gap-2 text-sm font-semibold hover:underline"
           >
             Ver todas as categorias <ArrowRight className="size-4" />
           </Link>
@@ -90,18 +90,18 @@ export function PopularCategories() {
             >
               <Link
                 href={category.href}
-                className="group flex h-full flex-col items-center rounded-3xl border bg-white p-6 text-center shadow-sm transition-all hover:border-primary/50 hover:shadow-xl dark:bg-slate-800 dark:hover:bg-slate-700"
+                className="group border-border bg-card hover:border-primary/50 flex h-full flex-col items-center rounded-2xl border p-5 text-center shadow-sm transition-all hover:shadow-xl"
               >
                 <div
-                  className={`mb-4 flex size-16 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:rotate-3 group-hover:scale-110 ${category.color}`}
+                  className={`mb-4 flex size-14 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:scale-110 group-hover:rotate-3 ${category.color}`}
                 >
-                  <category.icon className="size-8" />
+                  <category.icon className="size-7" />
                 </div>
                 <div className="flex flex-1 flex-col justify-center">
-                  <h3 className="mb-1 line-clamp-2 font-bold text-slate-900 leading-tight dark:text-slate-100">
+                  <h3 className="text-card-foreground mb-1 line-clamp-2 leading-tight font-bold">
                     {category.name}
                   </h3>
-                  <p className="hidden text-[10px] text-muted-foreground sm:line-clamp-2">
+                  <p className="text-muted-foreground hidden text-[10px] sm:line-clamp-2">
                     {category.description}
                   </p>
                 </div>

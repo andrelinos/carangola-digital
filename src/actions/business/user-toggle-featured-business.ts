@@ -3,6 +3,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth/next'
+import { verifyAdmin } from '@/app/server/verify-admin.server'
 import {
   type PlanTypeProps,
   plansBusinessConfig,
@@ -42,15 +43,16 @@ export async function userToggleFeaturedBusiness({
     }
 
     const profileData = profileSnap.data()
-    const isAdmin = profileData?.admins?.some(
+    const isProfileAdmin = profileData?.admins?.some(
       (admin: any) => admin.userId === userId
     )
+    const isSystemAdmin = await verifyAdmin()
 
-    if (profileData?.userId !== userId && !isAdmin) {
+    if (profileData?.userId !== userId && !isProfileAdmin && !isSystemAdmin) {
       return { success: false, message: 'Permissão negada.' }
     }
 
-    if (isFeatured) {
+    if (isFeatured && !isSystemAdmin) {
       const userDoc = await db.collection('users').doc(userId).get()
       const userData = userDoc.data()
 

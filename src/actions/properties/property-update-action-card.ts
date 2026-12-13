@@ -1,14 +1,11 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 
 interface Props {
   propertyId: string
-  propertyDocPath: string
+  propertyDocPath?: string
   actionDescription?: string
   actionContactPhone?: string
   actionContactWhatsApp?: string
@@ -17,44 +14,46 @@ interface Props {
 }
 
 export async function propertyUpdateActionCard({
-  propertyDocPath = '',
+  propertyId,
   actionDescription = '',
   actionContactPhone = '',
   actionContactWhatsApp = '',
   actionContactSocial = '',
   actionContactEmail = '',
 }: Props) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id || !propertyDocPath) {
+  if (!propertyId) {
     throw new Error('Não autorizado')
   }
 
-  if (
+  const hasContent = Boolean(
     actionDescription?.trim() ||
-    actionContactPhone?.trim() ||
-    actionContactWhatsApp?.trim() ||
-    actionContactSocial?.trim() ||
-    actionContactEmail?.trim()
-  ) {
-    try {
-      const propertyRef = db.doc(propertyDocPath)
+      actionContactPhone?.trim() ||
+      actionContactWhatsApp?.trim() ||
+      actionContactSocial?.trim() ||
+      actionContactEmail?.trim()
+  )
 
-      await propertyRef.update({
-        actionDescription,
-        actionContactPhone,
-        actionContactWhatsApp,
-        actionContactSocial,
-        actionContactEmail,
-        updatedAt: Timestamp.now().toMillis(),
-      })
-
-      return { success: true }
-    } catch (_error) {
-      return null
-    }
+  if (!hasContent) {
+    throw new Error('Parâmetros ausentes')
   }
 
-  throw new Error('Parâmetros ausentes')
+  const { propertyRef, error } = await authorizePropertyUpdate(propertyId)
+  if (error || !propertyRef) {
+    throw new Error(error?.error || 'Não autorizado')
+  }
+
+  try {
+    await propertyRef.update({
+      actionDescription,
+      actionContactPhone,
+      actionContactWhatsApp,
+      actionContactSocial,
+      actionContactEmail,
+      updatedAt: Timestamp.now().toMillis(),
+    })
+
+    return { success: true }
+  } catch {
+    return null
+  }
 }

@@ -11,19 +11,28 @@ interface Props {
 }
 
 export function PropertyPrice({ propertyData, isOwner, isUserAuth }: Props) {
+  const isRent = propertyData.listingType === 'Aluguel'
+
   return (
-    <div className="w-fit">
-      <p className="mb-0.5 font-medium text-slate-500 text-sm">
-        Valor de venda
-      </p>
-      <div className="relative flex w-fit items-center font-extrabold text-3xl text-blue-600 tracking-tight sm:text-4xl">
-        {formatPrice(Number(propertyData.price))}
-        {(isOwner || isUserAuth) && (
-          <div className="absolute top-0 -right-8">
-            <EditPropertyPrice data={propertyData} />
-          </div>
-        )}
+    <div className="flex w-full items-center justify-between gap-3">
+      <div>
+        <p className="text-muted-foreground mb-0.5 text-xs font-medium tracking-wider uppercase">
+          {isRent ? 'Valor do aluguel' : 'Valor de venda'}
+        </p>
+        <div className="text-primary flex items-baseline gap-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <span>{formatPrice(Number(propertyData.price))}</span>
+          {isRent && (
+            <span className="text-muted-foreground text-sm font-medium">
+              /mês
+            </span>
+          )}
+        </div>
       </div>
+      {(isOwner || isUserAuth) && (
+        <div className="shrink-0">
+          <EditPropertyPrice data={propertyData} />
+        </div>
+      )}
     </div>
   )
 }

@@ -51,12 +51,31 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: getGoogleCredentials().clientId,
       clientSecret: getGoogleCredentials().clientSecret,
+      allowDangerousEmailAccountLinking: true,
     }),
   ],
 
   // Pode remover o block "events: { createUser }", pois o Adapter já resolve isso
 
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      const safePath = url.startsWith('/')
+        ? url
+        : url.startsWith(baseUrl)
+          ? url.slice(baseUrl.length) || '/'
+          : '/dashboard'
+
+      if (
+        safePath === '/acesso' ||
+        safePath.startsWith('/acesso?') ||
+        safePath === '/auth/signin' ||
+        safePath.startsWith('/auth/signin?')
+      ) {
+        return `${baseUrl}/dashboard`
+      }
+
+      return `${baseUrl}${safePath}`
+    },
     async session({ session, user }) {
       // Graças ao Module Augmentation, o TS não vai mais reclamar aqui
       if (session.user && user) {

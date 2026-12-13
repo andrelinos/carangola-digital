@@ -11,13 +11,15 @@ interface Props {
 
 export function PropertyTitle({ propertyData, isOwner, isUserAuth }: Props) {
   return (
-    <div className="mb-2 flex w-full items-start justify-between">
-      <div className="w-full">
-        <h1 className="mr-4 flex w-fit items-center font-extrabold text-3xl text-slate-900 leading-tight tracking-tight sm:text-4xl">
-          <span className="break-words">{propertyData?.title}</span>
-          {(isOwner || isUserAuth) && <EditPropertyTitle data={propertyData} />}
-        </h1>
-      </div>
+    <div className="flex w-full items-start justify-between gap-3">
+      <h1 className="text-card-foreground text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">
+        {propertyData?.title}
+      </h1>
+      {(isOwner || isUserAuth) && (
+        <div className="shrink-0">
+          <EditPropertyTitle data={propertyData} />
+        </div>
+      )}
     </div>
   )
 }

@@ -27,55 +27,56 @@ export function PropertyAddress({ propertyData, isOwner, isUserAuth }: Props) {
         })
       : generateGoogleMapsLinkByAddress(fullAddress)
 
+  const locationLine = [propertyData?.neighborhood?.trim(), 'Carangola/MG']
+    .filter(Boolean)
+    .join(', ')
+
   return (
-    <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-      <div className="flex items-start justify-between">
-        <div className="w-full">
-          <div className="flex w-full flex-col gap-4">
-            <div className="relative mb-2 w-fit font-bold text-slate-900 text-xl tracking-tight">
-              Endereço
-              {(isOwner || isUserAuth) && (
-                <div className="absolute top-0 -right-8 h-6">
-                  <EditPropertyAddresses data={propertyData} />
-                </div>
+    <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-card-foreground text-lg font-bold tracking-tight">
+          Endereço
+        </h2>
+        {(isOwner || isUserAuth) && (
+          <div className="shrink-0">
+            <EditPropertyAddresses data={propertyData} />
+          </div>
+        )}
+      </div>
+
+      {propertyData?.address ? (
+        <div className="border-border/70 bg-secondary/40 flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="bg-primary/15 text-primary mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl">
+              <MapPin className="size-4" />
+            </div>
+            <div className="text-muted-foreground flex flex-1 flex-col">
+              <p className="text-foreground text-sm font-semibold">
+                {propertyData.address}
+              </p>
+              <p className="mt-0.5 text-xs">{locationLine}</p>
+              {propertyData.cep && (
+                <p className="mt-0.5 text-xs">CEP: {propertyData.cep}</p>
               )}
             </div>
-            {propertyData?.address ? (
-              <div className="flex w-full flex-col gap-4 rounded-xl border border-slate-100 bg-slate-50 p-5 transition-colors hover:bg-slate-100/80">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-                    <MapPin className="size-4" />
-                  </div>
-                  <div className="flex flex-1 flex-col text-slate-700">
-                    <p className="font-semibold text-slate-900">
-                      {propertyData?.address}
-                    </p>
-                    <p className="mt-1 text-sm">
-                      {propertyData.neighborhood}, Carangola/MG
-                    </p>
-                    <p className="text-sm">{propertyData.cep}</p>
-                  </div>
-                </div>
-
-                <div className="mt-2 flex w-full justify-end">
-                  <Link
-                    variant="default"
-                    className="group relative h-9 w-fit rounded-lg bg-blue-600 px-5 py-2 font-semibold text-sm text-white transition hover:bg-blue-700"
-                    href={itemMapsLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="pointer-events-none absolute -top-4 -left-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-blue-100 bg-white text-blue-600 shadow-md transition-all duration-500 ease-out group-hover:left-[80%]">
-                      <Car className="size-4 stroke-2" />
-                    </span>
-                    Como chegar
-                  </Link>
-                </div>
-              </div>
-            ) : null}
           </div>
+
+          <Link
+            variant="default"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold shadow-xs transition sm:w-fit"
+            href={itemMapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Car className="size-4" />
+            Como chegar
+          </Link>
         </div>
-      </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Nenhum endereço informado.
+        </p>
+      )}
     </div>
   )
 }

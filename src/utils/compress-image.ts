@@ -1,4 +1,5 @@
 import imageCompression from 'browser-image-compression'
+import { validateImageFile } from '@/utils/validate-image-file'
 
 type Options = {
   maxSizeMB?: number
@@ -9,8 +10,9 @@ export async function compressImage(
   file: File,
   options: Options = {}
 ): Promise<File | null> {
-  if (!file.type.startsWith('image/')) {
-    console.warn('Tentativa de comprimir arquivo que não é imagem:', file.name)
+  const validation = await validateImageFile(file)
+  if (!validation.valid) {
+    console.warn('Arquivo rejeitado na validação de imagem:', file.name)
     return null
   }
 

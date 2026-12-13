@@ -135,7 +135,7 @@ export default async function PropertiesPage(props: PageProps) {
                 <div key={property.id} className="flex justify-center">
                   <Link
                     href={`/imoveis/${property.slug}`}
-                    className="group flex h-[310px] w-full flex-col overflow-hidden rounded-lg bg-zinc-50 font-medium text-zinc-700 shadow-md transition-all duration-300 ease-in-out hover:bg-blue-100"
+                    className="group border-border bg-card text-card-foreground hover:border-primary/50 flex h-[310px] w-full flex-col overflow-hidden rounded-xl border font-medium shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg"
                   >
                     <div className="relative h-40 w-full shrink-0">
                       {property?.thumbnail ? (
@@ -147,30 +147,32 @@ export default async function PropertiesPage(props: PageProps) {
                           priority
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-zinc-200">
-                          <span className="text-zinc-400">Sem imagem</span>
+                        <div className="bg-muted flex h-full w-full items-center justify-center">
+                          <span className="text-muted-foreground">
+                            Sem imagem
+                          </span>
                         </div>
                       )}
                       {property.isPublished && (
-                        <div className="absolute top-4 left-4 rounded bg-emerald-500 px-2 py-1 text-xs font-bold text-white">
+                        <div className="absolute top-3 left-3 rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
                           Disponível
                         </div>
                       )}
-                      <div className="absolute top-4 right-4 rounded bg-white/90 px-2 py-1 text-xs font-bold text-zinc-900 shadow-sm">
+                      <div className="bg-background/90 text-foreground absolute top-3 right-3 rounded px-2 py-0.5 text-xs font-bold shadow-sm backdrop-blur-xs">
                         {property.listingType}
                       </div>
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-4">
                       <div>
-                        <h3 className="line-clamp-2 text-lg leading-tight font-bold text-zinc-900">
+                        <h3 className="text-foreground group-hover:text-primary line-clamp-2 text-base leading-tight font-bold transition-colors">
                           {property.title}
                         </h3>
-                        <p className="mt-1 line-clamp-1 text-sm text-zinc-500">
+                        <p className="text-muted-foreground mt-1 line-clamp-1 text-xs">
                           {property.neighborhood}, {property.city}
                         </p>
                       </div>
-                      <div className="mt-4 flex items-center justify-between">
-                        <span className="text-primary text-xl font-black">
+                      <div className="mt-3 flex items-center justify-between">
+                        <span className="text-primary text-lg font-black">
                           {new Intl.NumberFormat('pt-BR', {
                             style: 'currency',
                             currency: 'BRL',

@@ -16,15 +16,16 @@ export function ContentProperty({
   canViewStats,
 }: contentProps) {
   return (
-    <main className="container mx-auto w-full pt-12 pb-6 sm:px-6 md:pt-16 lg:px-8">
-      <div className="mb-3 flex items-center justify-between">
-        <GoBackButton fallbackHref="/" />
+    <main className="container mx-auto w-full px-4 pt-6 pb-10 sm:px-6 md:pt-8 lg:px-8">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <GoBackButton fallbackHref="/imoveis" />
         {canViewStats && (
           <div
-            className="flex items-center gap-1 px-4 text-blue-800 transition-all duration-300 ease-in-out hover:scale-110"
+            className="border-primary/20 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
             title="Número de visitas"
           >
-            <TrendingUpIcon size={32} className="stroke-1" /> {totalVisits}
+            <TrendingUpIcon className="size-4" />
+            <span>{totalVisits ?? 0} visualizações</span>
           </div>
         )}
       </div>

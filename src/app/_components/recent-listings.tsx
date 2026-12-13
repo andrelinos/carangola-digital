@@ -20,22 +20,22 @@ export function RecentListings({ profiles, properties }: RecentListingsProps) {
       <section className="container mx-auto max-w-7xl px-4">
         <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
           <div className="text-center md:text-left">
-            <div className="mb-2 flex items-center justify-center gap-2 text-primary md:justify-start">
+            <div className="text-primary mb-2 flex items-center justify-center gap-2 md:justify-start">
               <Store className="size-5" />
-              <span className="font-bold text-sm uppercase tracking-wider">
+              <span className="text-sm font-bold tracking-wider uppercase">
                 Comércio Local
               </span>
             </div>
-            <h2 className="font-bold text-3xl text-slate-900 tracking-tight lg:text-4xl dark:text-slate-100">
+            <h2 className="text-foreground text-3xl font-bold tracking-tight lg:text-4xl">
               Empresas em Destaque
             </h2>
-            <p className="mt-2 text-muted-foreground">
+            <p className="text-muted-foreground mt-2">
               Conheça os melhores estabelecimentos da nossa cidade.
             </p>
           </div>
           <Link
             href="/business"
-            className="group flex items-center gap-2 font-semibold text-primary text-sm hover:underline"
+            className="group text-primary flex items-center gap-2 text-sm font-semibold hover:underline"
           >
             Ver todas as empresas{' '}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -62,22 +62,22 @@ export function RecentListings({ profiles, properties }: RecentListingsProps) {
       <section className="container mx-auto max-w-7xl px-4">
         <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
           <div className="text-center md:text-left">
-            <div className="mb-2 flex items-center justify-center gap-2 text-primary md:justify-start">
+            <div className="text-primary mb-2 flex items-center justify-center gap-2 md:justify-start">
               <Building2 className="size-5" />
-              <span className="font-bold text-sm uppercase tracking-wider">
+              <span className="text-sm font-bold tracking-wider uppercase">
                 Imóveis
               </span>
             </div>
-            <h2 className="font-bold text-3xl text-slate-900 tracking-tight lg:text-4xl dark:text-slate-100">
+            <h2 className="text-foreground text-3xl font-bold tracking-tight lg:text-4xl">
               Novos Imóveis
             </h2>
-            <p className="mt-2 text-muted-foreground">
+            <p className="text-muted-foreground mt-2">
               As melhores oportunidades imobiliárias em Carangola.
             </p>
           </div>
           <Link
             href="/imoveis"
-            className="group flex items-center gap-2 font-semibold text-primary text-sm hover:underline"
+            className="group text-primary flex items-center gap-2 text-sm font-semibold hover:underline"
           >
             Ver todos os imóveis{' '}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

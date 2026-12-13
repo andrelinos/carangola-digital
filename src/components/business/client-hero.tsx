@@ -148,7 +148,7 @@ export function ClientHero() {
         >
           {/* Glassmorphic wrapper for the search */}
           <div className="from-primary/30 absolute -inset-1 rounded-2xl bg-linear-to-r to-blue-500/30 opacity-40 blur-xl transition duration-1000 hover:opacity-100 hover:duration-200"></div>
-          <div className="relative rounded-2xl bg-white/80 p-1.5 shadow-xl ring-1 ring-slate-900/5 backdrop-blur-xl dark:bg-slate-900/80 dark:ring-white/10">
+          <div className="border-border/80 bg-card/90 relative rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl">
             <SearchFormBusiness />
           </div>
         </motion.div>

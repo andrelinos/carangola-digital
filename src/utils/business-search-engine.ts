@@ -282,7 +282,7 @@ export function filterAndRankBusinesses(
     category = null,
     distanceKm = null,
     origin = defaultCoordinates,
-    limit = 40,
+    limit = 50,
   } = options
 
   const normalizedQuery = normalizeSearchText(query)

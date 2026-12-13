@@ -33,13 +33,13 @@ const communityFeatures = [
 
 export function CommunityFeatures() {
   return (
-    <section className="bg-white py-16 md:py-24 dark:bg-slate-900">
+    <section className="bg-background py-14 md:py-16">
       <div className="container mx-auto max-w-6xl px-4">
-        <div className="mb-16 text-center">
-          <h2 className="font-bold text-3xl text-slate-900 tracking-tight lg:text-4xl dark:text-slate-100">
+        <div className="mb-12 text-center">
+          <h2 className="text-foreground text-3xl font-bold tracking-tight lg:text-4xl">
             Sua Central de Utilidade
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+          <p className="text-muted-foreground mx-auto mt-4 max-w-2xl">
             Serviços e informações úteis para facilitar o dia a dia de quem vive
             em Carangola.
           </p>
@@ -56,20 +56,20 @@ export function CommunityFeatures() {
             >
               <Link
                 href={feature.href}
-                className="group flex h-full flex-col items-center rounded-3xl border border-transparent bg-slate-50 p-8 text-center transition-all hover:border-primary/20 hover:bg-white hover:shadow-xl dark:bg-slate-800 dark:hover:bg-slate-700"
+                className="group border-border/80 bg-card hover:border-primary/40 flex h-full flex-col items-center rounded-2xl border p-6 text-center transition-all hover:shadow-xl"
               >
                 <div
-                  className={`mb-6 flex size-20 items-center justify-center rounded-2xl transition-transform group-hover:-rotate-3 group-hover:scale-110 ${feature.color}`}
+                  className={`mb-5 flex size-16 items-center justify-center rounded-2xl transition-transform group-hover:scale-110 group-hover:-rotate-3 ${feature.color}`}
                 >
-                  <feature.icon className="size-10" />
+                  <feature.icon className="size-8" />
                 </div>
-                <h3 className="mb-3 font-bold text-slate-900 text-xl dark:text-slate-100">
+                <h3 className="text-card-foreground mb-2 text-xl font-bold">
                   {feature.title}
                 </h3>
-                <p className="mb-8 text-muted-foreground text-sm leading-relaxed">
+                <p className="text-muted-foreground mb-8 text-sm leading-relaxed">
                   {feature.description}
                 </p>
-                <div className="mt-auto flex items-center gap-2 font-semibold text-primary text-sm">
+                <div className="text-primary mt-auto flex items-center gap-2 text-sm font-semibold">
                   Acessar agora <ArrowRight className="size-4" />
                 </div>
               </Link>

@@ -13,22 +13,26 @@ interface Props {
 
 export function PropertyAction({ propertyData, isOwner, isUserAuth }: Props) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="w-full rounded-2xl border border-blue-200/50 bg-gradient-to-br from-blue-50 to-white p-6 shadow-sm">
-        <div className="mb-4 flex w-fit gap-1 font-bold text-slate-900 text-xl tracking-tight">
-          Tem interesse?
+    <div className="flex flex-col gap-3">
+      <div className="border-primary/25 from-primary/10 via-card to-card w-full rounded-2xl border bg-linear-to-br p-5 shadow-xs">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 className="text-card-foreground text-lg font-bold tracking-tight">
+            Tem interesse?
+          </h2>
           {(isOwner || isUserAuth) && (
-            <EditPropertyActionCard data={propertyData} />
+            <div className="shrink-0">
+              <EditPropertyActionCard data={propertyData} />
+            </div>
           )}
         </div>
 
-        <p className="mb-6 text-slate-600 text-sm leading-relaxed">
+        <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
           Entre em contato diretamente e garanta a melhor negociação para este
           imóvel.
         </p>
         <PropertyContactModal property={propertyData} />
       </div>
-      <div className="mt-2 flex w-full justify-center">
+      <div className="flex w-full justify-center">
         <ShareButton />
       </div>
     </div>

@@ -6,6 +6,7 @@ import { getServerSession } from 'next-auth/next'
 
 import { authOptions } from '@/lib/auth'
 import { db, getDownloadURLFromPath, storage } from '@/lib/firebase'
+import { validateImageBuffer } from '@/utils/validate-image-file'
 
 export async function updateUserProfile(formData: FormData) {
   const session = await getServerSession(authOptions)
@@ -28,6 +29,14 @@ export async function updateUserProfile(formData: FormData) {
     }
 
     if (imageFile && imageFile.size > 0) {
+      const arrayBuffer = await imageFile.arrayBuffer()
+      const buffer = Buffer.from(arrayBuffer)
+      const validation = validateImageBuffer(buffer)
+
+      if (!validation.valid) {
+        return { success: false, error: validation.error }
+      }
+
       const currentDoc = await db.collection('users').doc(user.id).get()
       const currentData = currentDoc.data()
 
@@ -46,9 +55,9 @@ export async function updateUserProfile(formData: FormData) {
 
       const newPath = `users-images/${user.id}/${randomUUID()}`
       const storageRef = storage.file(newPath)
-      const arrayBuffer = await imageFile.arrayBuffer()
-      const buffer = Buffer.from(arrayBuffer)
-      await storageRef.save(buffer)
+      await storageRef.save(buffer, {
+        contentType: validation.mimeType,
+      })
 
       const downloadUrl = await getDownloadURLFromPath(newPath)
 

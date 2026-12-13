@@ -15,14 +15,18 @@ export function PropertyDescription({
   isUserAuth,
 }: Props) {
   return (
-    <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-      <div className="relative mb-6 flex w-fit gap-1 font-bold text-slate-900 text-xl tracking-tight">
-        Descrição do Imóvel
+    <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-card-foreground text-lg font-bold tracking-tight">
+          Descrição do Imóvel
+        </h2>
         {(isOwner || isUserAuth) && (
-          <EditPropertyDescription data={propertyData} />
+          <div className="shrink-0">
+            <EditPropertyDescription data={propertyData} />
+          </div>
         )}
       </div>
-      <p className="whitespace-pre-wrap text-slate-600 leading-relaxed">
+      <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
         {propertyData?.description || 'Nenhuma descrição fornecida.'}
       </p>
     </div>

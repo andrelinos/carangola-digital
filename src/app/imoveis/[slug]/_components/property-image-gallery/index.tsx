@@ -18,49 +18,56 @@ interface PropertyImageGalleryProps {
 export function PropertyImageGallery({
   propertyData,
   title,
-  propertyId,
   isOwner,
 }: PropertyImageGalleryProps) {
   const images = propertyData?.images
+  const [selectedImage, setSelectedImage] = useState<PropertyImage>(
+    images?.[0] ?? ({} as PropertyImage)
+  )
 
-  if (!images || images?.length === 0) {
+  useEffect(() => {
+    if (images && images.length > 0) {
+      setSelectedImage(images[0])
+    }
+  }, [images])
+
+  if (!images || images.length === 0) {
     return (
-      <div className="relative flex aspect-video w-full items-center justify-center border border-accent shadow-lg md:rounded-lg">
-        <div className="absolute top-2 right-2 z-10">
+      <div className="border-border bg-card relative flex aspect-16/10 w-full items-center justify-center rounded-2xl border shadow-xs">
+        <div className="absolute top-3 right-3 z-10">
           <EditPropertyGallery
             propertyData={propertyData}
             isOwner={isOwner}
             aspectRatio={16 / 9}
           />
         </div>
-        <div className="flex flex-col items-center gap-2 text-gray-500">
-          <ImageIcon size={48} />
-          <p className="font-medium">Nenhuma imagem cadastrada</p>
+        <div className="text-muted-foreground flex flex-col items-center gap-2">
+          <div className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-2xl">
+            <ImageIcon className="size-7" />
+          </div>
+          <p className="text-foreground text-sm font-semibold">
+            Nenhuma imagem cadastrada
+          </p>
+          {isOwner && (
+            <p className="text-muted-foreground text-xs">
+              Adicione fotos para destacar seu imóvel nas buscas.
+            </p>
+          )}
         </div>
       </div>
     )
   }
 
-  const [selectedImage, setSelectedImage] = useState(
-    images ? images[0] : ({} as PropertyImage)
-  )
-
-  useEffect(() => {
-    if (images?.length > 0) {
-      setSelectedImage(images[0])
-    }
-  }, [images])
-
   return (
     <div className="relative w-full">
-      <div className="group absolute -top-6 right-2 z-30">
+      <div className="group absolute top-3 right-3 z-30">
         <EditPropertyGallery
           propertyData={propertyData}
           isOwner={isOwner}
           aspectRatio={16 / 9}
         />
       </div>
-      <div className="relative aspect-video w-full overflow-hidden bg-gray-300/50 shadow-lg md:rounded-t-lg">
+      <div className="border-border bg-muted relative aspect-video w-full overflow-hidden rounded-2xl border shadow-xs">
         <Image
           key={selectedImage?.url}
           src={selectedImage?.url}

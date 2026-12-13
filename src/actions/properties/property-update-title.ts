@@ -1,10 +1,7 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 import { generateKeywords } from '@/utils/generate-keywords'
 import { normalizeText } from '@/utils/sanitize-text'
 
@@ -14,38 +11,28 @@ interface Props {
 }
 
 export async function propertyUpdateTitle({ title, propertyId }: Props) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
+  if (!propertyId || !title) {
+    return false
   }
-  const userId = user.id
+
+  const { propertyRef, error } = await authorizePropertyUpdate(propertyId)
+  if (error || !propertyRef) {
+    return false
+  }
 
   try {
-    if (!propertyId || !title) {
-      throw new Error('Parâmetros ausentes')
-    }
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
-
     const normalizedTitle = normalizeText(title)
-
     const keywords = generateKeywords(title)
 
     await propertyRef.update({
       title,
       nameLower: normalizedTitle,
-      keywords: keywords,
+      keywords,
       updatedAt: Timestamp.now().toMillis(),
     })
 
     return { success: true }
-  } catch (_error) {
+  } catch {
     return false
   }
 }

@@ -2,8 +2,15 @@
 
 import L from 'leaflet'
 import { Clock, MapPin, Phone, Star } from 'lucide-react'
-import { useEffect } from 'react'
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import { useEffect, useRef } from 'react'
+import {
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
 export interface AddressLocation {
@@ -36,6 +43,42 @@ interface LocationBeaconMapProps {
   centerLat: number
   centerLng: number
   zoom?: number
+  isEditable?: boolean
+  isStatic?: boolean
+  heightClassName?: string
+  onLocationChange?: (coords: [number, number]) => void
+}
+
+function MapInteractionHandler({
+  isEditable,
+  centerLat,
+  centerLng,
+  onLocationChange,
+}: {
+  isEditable: boolean
+  centerLat: number
+  centerLng: number
+  onLocationChange?: (coords: [number, number]) => void
+}) {
+  const map = useMap()
+  const isFirstRender = useRef(true)
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+    map.panTo([centerLat, centerLng])
+  }, [centerLat, centerLng, map])
+
+  useMapEvents({
+    click(event) {
+      if (!isEditable || !onLocationChange) return
+      onLocationChange([event.latlng.lat, event.latlng.lng])
+    },
+  })
+
+  return null
 }
 
 const createCustomIcon = (isActive: boolean) => {
@@ -70,6 +113,10 @@ export default function LocationBeaconMap({
   centerLat,
   centerLng,
   zoom = 14,
+  isEditable = false,
+  isStatic = false,
+  heightClassName = 'h-[500px]',
+  onLocationChange,
 }: LocationBeaconMapProps) {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -81,14 +128,36 @@ export default function LocationBeaconMap({
     })
   }, [])
 
+  const interactive = isEditable || !isStatic
+
   return (
-    <div className="h-[500px] w-full overflow-hidden rounded-3xl border border-slate-200 shadow-sm dark:border-slate-800">
+    <div
+      className={`border-border relative ${heightClassName} w-full overflow-hidden rounded-2xl border shadow-xs`}
+    >
+      {isEditable && (
+        <div className="border-primary/30 bg-card/95 text-primary pointer-events-none absolute top-3 right-3 z-400 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-md backdrop-blur-md">
+          Clique no mapa ou arraste o pino para ajustar o ponto
+        </div>
+      )}
       <MapContainer
+        key={interactive ? 'interactive' : 'static'}
         center={[centerLat, centerLng]}
         zoom={zoom}
-        scrollWheelZoom={false}
-        className="z-0 h-full w-full"
+        dragging={interactive}
+        touchZoom={interactive}
+        doubleClickZoom={interactive}
+        boxZoom={interactive}
+        keyboard={interactive}
+        zoomControl={interactive}
+        scrollWheelZoom={isEditable}
+        className={`z-0 h-full w-full ${isEditable ? 'cursor-crosshair' : ''}`}
       >
+        <MapInteractionHandler
+          isEditable={isEditable}
+          centerLat={centerLat}
+          centerLng={centerLng}
+          onLocationChange={onLocationChange}
+        />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -194,6 +263,18 @@ export default function LocationBeaconMap({
               key={business.id}
               position={[addr.latitude, addr.longitude]}
               icon={createCustomIcon(!!business.isBeaconActive)}
+              draggable={isEditable}
+              eventHandlers={
+                isEditable && onLocationChange
+                  ? {
+                      dragend(event) {
+                        const marker = event.target as L.Marker
+                        const pos = marker.getLatLng()
+                        onLocationChange([pos.lat, pos.lng])
+                      },
+                    }
+                  : undefined
+              }
             >
               <Popup className="gmaps-popup" minWidth={240} maxWidth={240}>
                 <div

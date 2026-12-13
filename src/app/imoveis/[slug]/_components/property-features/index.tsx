@@ -12,31 +12,42 @@ interface Props {
 }
 
 export function PropertyFeatures({ propertyData, isOwner, isUserAuth }: Props) {
-  if (!propertyData?.features?.length) return null
+  const hasFeatures = Boolean(propertyData?.features?.length)
+  if (!hasFeatures && !isOwner && !isUserAuth) return null
 
   return (
-    <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-      <div className="relative mb-6 flex w-fit gap-1 font-bold text-gray-900 text-xl tracking-tight">
-        Diferenciais
+    <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-card-foreground text-lg font-bold tracking-tight">
+          Diferenciais
+        </h2>
         {(isOwner || isUserAuth) && (
-          <EditPropertyFeatures data={propertyData} />
+          <div className="shrink-0">
+            <EditPropertyFeatures data={propertyData} />
+          </div>
         )}
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {propertyData?.features?.map((feature, index) => (
-          <div
-            key={String(index)}
-            className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100"
-          >
-            <div className="flex shrink-0 items-center justify-center rounded-full bg-blue-100 p-1 text-blue-600">
-              <Check className="h-4 w-4" strokeWidth={3} />
+      {hasFeatures ? (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {propertyData?.features?.map((feature, index) => (
+            <div
+              key={String(index)}
+              className="border-border/60 bg-secondary/50 hover:bg-accent flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 transition-colors"
+            >
+              <div className="bg-primary/15 text-primary flex shrink-0 items-center justify-center rounded-full p-1">
+                <Check className="size-3.5" strokeWidth={3} />
+              </div>
+              <span className="text-card-foreground text-sm font-medium">
+                {feature}
+              </span>
             </div>
-            <span className="font-medium text-slate-700 text-sm">
-              {feature}
-            </span>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Nenhum diferencial cadastrado ainda.
+        </p>
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { db } from '@/lib/firebase'
+import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
 import type { ServiceListing } from '@/_types/service-listing'
 import { Button } from '@/components/ui/button'
@@ -24,8 +25,9 @@ export default async function EditServicePage({ params }: EditServicePageProps) 
 
   const service = { ...doc.data(), id: doc.id } as ServiceListing
 
-  // Ownership guard
-  if (service.userId !== session.user.id) {
+  // Ownership or General Admin guard
+  const isSystemAdmin = await verifyAdmin()
+  if (service.userId !== session.user.id && !isSystemAdmin) {
     redirect('/dashboard/servicos')
   }
 

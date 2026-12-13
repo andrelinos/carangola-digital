@@ -13,6 +13,8 @@ interface InitialProfilesPayload {
   profiles: PublicProfileCardData[]
   lastDocId: string | null
   hasMore: boolean
+  totalCount?: number
+  reachedLimit?: boolean
 }
 
 interface Props {
@@ -42,6 +44,12 @@ export function BusinessSearchClient({
   const [profilesHasMore, setProfilesHasMore] = useState(
     initialProfiles.hasMore
   )
+  const [reachedLimit, setReachedLimit] = useState(
+    Boolean(initialProfiles.reachedLimit)
+  )
+  const [totalCount, setTotalCount] = useState(
+    initialProfiles.totalCount ?? initialProfiles.profiles.length
+  )
 
   const [loading, setLoading] = useState(false)
   const loaderRef = useRef<HTMLDivElement>(null)
@@ -57,11 +65,14 @@ export function BusinessSearchClient({
     try {
       const res = await getPaginatedProfiles(
         category === 'Todos' ? null : category,
-        profilesLastId
+        profilesLastId,
+        25
       )
       setProfiles(prev => [...prev, ...res.profiles])
       setProfilesLastId(res.lastDocId)
       setProfilesHasMore(res.hasMore)
+      setReachedLimit(Boolean(res.reachedLimit))
+      if (typeof res.totalCount === 'number') setTotalCount(res.totalCount)
     } catch (err) {
       console.error(err)
     } finally {
@@ -84,6 +95,8 @@ export function BusinessSearchClient({
     setProfiles(initialProfiles.profiles)
     setProfilesLastId(initialProfiles.lastDocId)
     setProfilesHasMore(initialProfiles.hasMore)
+    setReachedLimit(Boolean(initialProfiles.reachedLimit))
+    setTotalCount(initialProfiles.totalCount ?? initialProfiles.profiles.length)
     setCategory(initialCategory)
   }
 
@@ -132,19 +145,19 @@ export function BusinessSearchClient({
             <button
               type="button"
               onClick={clearSearch}
-              className="flex items-center justify-center rounded-full bg-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+              className="bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground flex items-center justify-center rounded-full p-2 transition-colors"
               title="Limpar busca"
             >
               <X className="size-4" />
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <div className="bg-secondary text-secondary-foreground flex items-center gap-2 rounded-full px-4 py-1.5 text-sm">
             <span className="relative flex size-2">
               <span className="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"></span>
               <span className="bg-primary relative inline-flex size-2 rounded-full"></span>
             </span>
-            <p>Mostrando todas as empresas</p>
+            <p>Exibindo algumas empresas</p>
           </div>
         )}
       </div>
@@ -181,16 +194,23 @@ export function BusinessSearchClient({
         )}
 
         {!loading && !profilesHasMore && profiles.length > 0 && (
-          <div className="flex flex-col items-center gap-2 text-slate-400">
-            <div className="mb-2 h-px w-24 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="text-sm font-medium italic">
-              Você chegou ao final da lista
-            </p>
+          <div className="text-muted-foreground flex flex-col items-center gap-2 text-center">
+            <div className="bg-border mb-2 h-px w-24"></div>
+            {reachedLimit ? (
+              <p className="text-sm font-medium">
+                Exibindo {profiles.length} de {totalCount} empresas. Use a busca
+                ou filtre por categoria para ver mais resultados.
+              </p>
+            ) : (
+              <p className="text-sm font-medium italic">
+                Você chegou ao final da lista
+              </p>
+            )}
           </div>
         )}
 
         {!loading && profiles.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center text-slate-500">
+          <div className="text-muted-foreground flex flex-col items-center justify-center py-20 text-center">
             <p className="font-medium">Nenhum estabelecimento encontrado.</p>
           </div>
         )}

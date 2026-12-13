@@ -4,6 +4,7 @@ import { FieldValue } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth/next'
 import { getProfileData } from '@/app/server/get-profile-data'
+import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 
@@ -20,11 +21,12 @@ export async function deleteGalleryImage(profileId: string, secureUrl: string) {
     }
 
     const isOwner = profile.userId === session.user.id
-    const isAdmin = profile.admins?.some(
+    const isProfileAdmin = profile.admins?.some(
       admin => admin.userId === session.user.id
     )
+    const isSystemAdmin = await verifyAdmin()
 
-    if (!isOwner && !isAdmin) {
+    if (!isOwner && !isProfileAdmin && !isSystemAdmin) {
       return {
         success: false,
         error: 'Você não tem permissão para editar este perfil.',
