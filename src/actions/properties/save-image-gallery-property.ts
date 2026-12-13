@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 import { db, storage } from '@/lib/firebase'
+import { validateImageBuffer } from '@/utils/validate-image-file'
 
 async function uploadNewImages(
   files: File[],
@@ -17,13 +18,21 @@ async function uploadNewImages(
   const uploadPromises = files.map(async file => {
     if (file.size === 0) return null
 
+    const arrayBuffer = await file.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+    const validation = validateImageBuffer(buffer)
+
+    if (!validation.valid) {
+      throw new Error(validation.error)
+    }
+
     const storageRef = storage.file(
       `properties-images/${userId}/${propertyId}/gallery/${randomUUID()}`
     )
 
-    const arrayBuffer = await file.arrayBuffer()
-    const buffer = Buffer.from(arrayBuffer)
-    await storageRef.save(buffer)
+    await storageRef.save(buffer, {
+      contentType: validation.mimeType,
+    })
 
     return storageRef.name
   })

@@ -8,12 +8,20 @@ import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 import { getPlanConfig } from '@/utils/get-plan-config'
+import { isValidCloudinaryImageUrl } from '@/utils/validate-image-file'
 
 export async function saveGalleryImage(profileId: string, secureUrl: string) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return { success: false, error: 'Usuário não autenticado.' }
+    }
+
+    if (!isValidCloudinaryImageUrl(secureUrl)) {
+      return {
+        success: false,
+        error: 'URL de imagem inválida. Envie uma imagem válida.',
+      }
     }
 
     // 1. Validar permissão de propriedade do negócio

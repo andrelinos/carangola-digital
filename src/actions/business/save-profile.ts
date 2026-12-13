@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { invalidateBusinessSearchCache } from '@/lib/business-search-cache'
 import { getDownloadURLFromPath, storage } from '@/lib/firebase'
 import { generateKeywords } from '@/utils/generate-keywords'
+import { validateImageBuffer } from '@/utils/validate-image-file'
 
 import { authorizeProfileUpdate } from '../_helpers/business.helper'
 
@@ -17,6 +18,14 @@ async function handleImageUpload(
 ) {
   if (!file || file.size === 0) {
     return null
+  }
+
+  const arrayBuffer = await file.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+  const validation = validateImageBuffer(buffer)
+
+  if (!validation.valid) {
+    throw new Error(validation.error)
   }
 
   if (currentPath) {
@@ -31,9 +40,9 @@ async function handleImageUpload(
   const storageRef = storage.file(
     `profiles-images/${profileId}/${folder}/${randomUUID()}`
   )
-  const arrayBuffer = await file.arrayBuffer()
-  const buffer = Buffer.from(arrayBuffer)
-  await storageRef.save(buffer)
+  await storageRef.save(buffer, {
+    contentType: validation.mimeType,
+  })
 
   return storageRef.name
 }
