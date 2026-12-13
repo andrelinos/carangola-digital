@@ -90,7 +90,7 @@ export default async function BusinessLandingPage(props: PageProps) {
             hasMore: false,
           })
         )
-      : getPaginatedProfiles(category === 'Todos' ? null : category, null, 12),
+      : getPaginatedProfiles(category === 'Todos' ? null : category, null, 25),
   ])
 
   return (

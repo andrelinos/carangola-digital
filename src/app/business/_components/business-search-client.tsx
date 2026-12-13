@@ -13,6 +13,8 @@ interface InitialProfilesPayload {
   profiles: PublicProfileCardData[]
   lastDocId: string | null
   hasMore: boolean
+  totalCount?: number
+  reachedLimit?: boolean
 }
 
 interface Props {
@@ -42,6 +44,12 @@ export function BusinessSearchClient({
   const [profilesHasMore, setProfilesHasMore] = useState(
     initialProfiles.hasMore
   )
+  const [reachedLimit, setReachedLimit] = useState(
+    Boolean(initialProfiles.reachedLimit)
+  )
+  const [totalCount, setTotalCount] = useState(
+    initialProfiles.totalCount ?? initialProfiles.profiles.length
+  )
 
   const [loading, setLoading] = useState(false)
   const loaderRef = useRef<HTMLDivElement>(null)
@@ -57,11 +65,14 @@ export function BusinessSearchClient({
     try {
       const res = await getPaginatedProfiles(
         category === 'Todos' ? null : category,
-        profilesLastId
+        profilesLastId,
+        25
       )
       setProfiles(prev => [...prev, ...res.profiles])
       setProfilesLastId(res.lastDocId)
       setProfilesHasMore(res.hasMore)
+      setReachedLimit(Boolean(res.reachedLimit))
+      if (typeof res.totalCount === 'number') setTotalCount(res.totalCount)
     } catch (err) {
       console.error(err)
     } finally {
@@ -84,6 +95,8 @@ export function BusinessSearchClient({
     setProfiles(initialProfiles.profiles)
     setProfilesLastId(initialProfiles.lastDocId)
     setProfilesHasMore(initialProfiles.hasMore)
+    setReachedLimit(Boolean(initialProfiles.reachedLimit))
+    setTotalCount(initialProfiles.totalCount ?? initialProfiles.profiles.length)
     setCategory(initialCategory)
   }
 
@@ -181,11 +194,18 @@ export function BusinessSearchClient({
         )}
 
         {!loading && !profilesHasMore && profiles.length > 0 && (
-          <div className="flex flex-col items-center gap-2 text-slate-400">
+          <div className="flex flex-col items-center gap-2 text-center text-slate-400">
             <div className="mb-2 h-px w-24 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="text-sm font-medium italic">
-              Você chegou ao final da lista
-            </p>
+            {reachedLimit ? (
+              <p className="text-sm font-medium">
+                Exibindo {profiles.length} de {totalCount} empresas. Use a busca
+                ou filtre por categoria para ver mais resultados.
+              </p>
+            ) : (
+              <p className="text-sm font-medium italic">
+                Você chegou ao final da lista
+              </p>
+            )}
           </div>
         )}
 
