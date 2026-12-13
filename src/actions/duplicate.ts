@@ -4,6 +4,7 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { getServerSession } from 'next-auth/next'
 
 import { checkIfSlugExists } from '@/app/server/check-if-slug-exists'
+import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 import { generateKeywords } from '@/utils/generate-keywords'
@@ -17,18 +18,16 @@ export async function duplicateProfile({
   const session = await getServerSession(authOptions)
   const user = session?.user
 
-  if (!user?.id || !user?.role) {
-    console.warn('Parou em check user role')
+  if (!user?.id) {
     return {
       success: false,
       error: 'Acesso negado. Você não tem permissão para esta ação.',
     }
   }
 
-  const isAdmin = user.role === 'admin'
+  const isAdmin = await verifyAdmin()
 
   if (!isAdmin) {
-    console.warn('Parou em check isAdmin')
     return {
       success: false,
       error: 'Acesso negado. Você não tem permissão para esta ação.',

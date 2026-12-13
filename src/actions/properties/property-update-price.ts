@@ -1,10 +1,7 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 
 interface Props {
   price: number
@@ -12,32 +9,23 @@ interface Props {
 }
 
 export async function propertyUpdatePrice({ price, propertyId }: Props) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
+  if (!propertyId || price === undefined || price === null) {
+    return false
   }
-  const userId = user.id
+
+  const { propertyRef, error } = await authorizePropertyUpdate(propertyId)
+  if (error || !propertyRef) {
+    return false
+  }
 
   try {
-    if (!propertyId || !price) {
-      throw new Error('Parâmetros ausentes')
-    }
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
-
     await propertyRef.update({
       price,
       updatedAt: Timestamp.now().toMillis(),
     })
 
     return true
-  } catch (_error) {
+  } catch {
     return false
   }
 }

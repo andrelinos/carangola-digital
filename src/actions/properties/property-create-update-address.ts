@@ -2,10 +2,7 @@
 
 import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 import { generateKeywords } from '@/utils/generate-keywords'
 import { normalizeText } from '@/utils/sanitize-text'
 
@@ -18,14 +15,6 @@ export interface PropertyAddressProps {
 }
 
 export async function createOrUpdatePropertyAddress(formData: FormData) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
-  }
-  const userId = user.id
-
   try {
     const propertyId = formData.get('propertyId') as string
     const addressJSON = formData.get('address') as string | null
@@ -34,16 +23,15 @@ export async function createOrUpdatePropertyAddress(formData: FormData) {
     const parsedAddress = addressJSON ? JSON.parse(addressJSON) : null
 
     if (!propertyId || !parsedAddress) {
-      throw new Error('Parâmetros ausentes')
+      return false
+    }
+
+    const { propertyRef, error } = await authorizePropertyUpdate(propertyId)
+    if (error || !propertyRef) {
+      return false
     }
 
     const { title, ...addressFields } = parsedAddress
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
 
     const updatePayload: Record<string, unknown> = {
       ...addressFields,

@@ -2,12 +2,11 @@
 
 import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
-import { getServerSession } from 'next-auth/next'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 import {
   type PlanTypeProps,
   plansBusinessConfig,
 } from '@/configs/plans-business'
-import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 
 export async function userTogglePropertyBeacon({
@@ -17,30 +16,23 @@ export async function userTogglePropertyBeacon({
   propertyId: string
   isBeaconActive: boolean
 }) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    return { success: false, message: 'Não autorizado' }
-  }
-
-  const userId = user.id
-
   if (!propertyId) {
     return { success: false, message: 'ID do imóvel não fornecido.' }
   }
 
+  const { propertyRef, userId, isSystemAdmin, error } =
+    await authorizePropertyUpdate(propertyId)
+  if (error || !propertyRef || !userId) {
+    return { success: false, message: error?.error || 'Não autorizado' }
+  }
+
   try {
-    if (isBeaconActive) {
-      // Fetch user to check plan
+    if (isBeaconActive && !isSystemAdmin) {
       const userDoc = await db.collection('users').doc(userId).get()
       const userData = userDoc.data()
 
       const planActive =
-        userData?.planActive?.profiles ??
-        userData?.planActive ??
-        (user as any).planActive ??
-        null
+        userData?.planActive?.profiles ?? userData?.planActive ?? null
 
       const planType = (planActive?.type || 'free') as PlanTypeProps
       const planConfig =
@@ -56,7 +48,6 @@ export async function userTogglePropertyBeacon({
       }
 
       if (limit !== -1) {
-        // Count currently beacon-active properties
         const beaconSnapshot = await db
           .collection('properties')
           .doc(userId)
@@ -64,9 +55,7 @@ export async function userTogglePropertyBeacon({
           .where('isBeaconActive', '==', true)
           .get()
 
-        const beaconCount = beaconSnapshot.size
-
-        if (beaconCount >= limit) {
+        if (beaconSnapshot.size >= limit) {
           return {
             success: false,
             message: `Limite atingido. Seu plano permite destacar até ${limit} endereço(s) no mapa simultaneamente.`,
@@ -74,12 +63,6 @@ export async function userTogglePropertyBeacon({
         }
       }
     }
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
 
     await propertyRef.update({
       isBeaconActive,

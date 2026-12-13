@@ -1,41 +1,23 @@
 'use server'
 
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
-import { db, storage } from '@/lib/firebase'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
+import { storage } from '@/lib/firebase'
 
 interface DeleteProps {
   propertyId: string
 }
 
 export async function deleteProperty({ propertyId }: DeleteProps) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
-  }
-  const userId = user.id
-
   try {
     if (!propertyId) {
-      throw new Error('ID da propriedade ausente')
+      return { success: false, error: 'ID da propriedade ausente' }
     }
 
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
-
-    const docSnap = await propertyRef.get()
-
-    if (!docSnap.exists) {
-      throw new Error('Propriedade não encontrada.')
+    const { propertyRef, propertyData, error } =
+      await authorizePropertyUpdate(propertyId)
+    if (error || !propertyRef) {
+      return { success: false, error: error?.error || 'Não autorizado' }
     }
-
-    const propertyData = docSnap.data()
 
     const imagesToDelete: { path: string; url: string }[] = propertyData?.images
 

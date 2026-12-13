@@ -3,6 +3,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
 import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth/next'
+import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/firebase'
 
@@ -38,7 +39,8 @@ export async function updateServiceListing(input: UpdateServiceListingInput) {
     return { success: false, error: 'Serviço não encontrado.' }
   }
 
-  if (doc.data()?.userId !== session.user.id) {
+  const isSystemAdmin = await verifyAdmin()
+  if (doc.data()?.userId !== session.user.id && !isSystemAdmin) {
     return {
       success: false,
       error: 'Você não tem permissão para editar este serviço.',

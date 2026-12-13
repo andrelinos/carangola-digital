@@ -157,7 +157,7 @@ export function BusinessSearchClient({
               <span className="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"></span>
               <span className="bg-primary relative inline-flex size-2 rounded-full"></span>
             </span>
-            <p>Mostrando todas as empresas</p>
+            <p>Exibindo algumas empresas</p>
           </div>
         )}
       </div>

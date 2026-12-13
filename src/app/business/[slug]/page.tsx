@@ -101,7 +101,8 @@ export default async function BusinessId({ params }: Props) {
   )
 
   const isAdmin = await verifyAdmin()
-  const canViewStats = isOwner || isAdmin || isUserAuth
+  const canEdit = isOwner || isUserAuth || isAdmin
+  const canViewStats = canEdit
 
   if (!profileData) {
     return (
@@ -131,7 +132,7 @@ export default async function BusinessId({ params }: Props) {
           profileData={profileData}
           planConfig={planConfig}
           isOwner={isOwner}
-          isUserAuth={isUserAuth}
+          isUserAuth={canEdit}
         />
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -140,19 +141,19 @@ export default async function BusinessId({ params }: Props) {
               <Description
                 profileData={profileData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
 
               <BusinessAddresses
                 profileData={profileData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
 
               {planConfig.imageGallery?.enabled && (
                 <BusinessGallery
                   galleryImages={profileData.galleryImages}
-                  isOwner={isOwner}
+                  isOwner={canEdit}
                   businessId={profileData.id}
                   limit={planConfig.imageGallery.limit}
                 />
@@ -192,19 +193,19 @@ export default async function BusinessId({ params }: Props) {
               <ContainerOpeningHours
                 profileData={profileData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
 
               <ContactPhones
                 profileData={profileData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
 
               <SocialMedia
                 profileData={profileData}
                 isOwner={isOwner}
-                isUserAuth={isUserAuth}
+                isUserAuth={canEdit}
               />
 
               <div className="pt-4">
@@ -213,7 +214,7 @@ export default async function BusinessId({ params }: Props) {
                   userInfo={session?.user}
                   isFavorite={isFavorite}
                   isOwner={isOwner}
-                  isUserAuth={isUserAuth}
+                  isUserAuth={canEdit}
                 />
               </div>
 

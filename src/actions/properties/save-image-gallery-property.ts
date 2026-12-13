@@ -2,9 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { Timestamp } from 'firebase-admin/firestore'
-import { getServerSession } from 'next-auth/next'
-
-import { authOptions } from '@/lib/auth'
+import { authorizePropertyUpdate } from '@/actions/_helpers/property.helper'
 import { db, storage } from '@/lib/firebase'
 
 async function uploadNewImages(
@@ -52,14 +50,6 @@ async function deleteOldImages(paths: string[]) {
 }
 
 export async function updatePropertyGallery(formData: FormData) {
-  const session = await getServerSession(authOptions)
-  const user = session?.user
-
-  if (!user?.id) {
-    throw new Error('Não autorizado')
-  }
-  const userId = user.id
-
   let newImagePaths: string[] = []
 
   try {
@@ -67,6 +57,15 @@ export async function updatePropertyGallery(formData: FormData) {
     if (!propertyId) {
       throw new Error('ID da propriedade ausente.')
     }
+
+    const { propertyRef, propertyData, userId, error } =
+      await authorizePropertyUpdate(propertyId)
+    if (error || !propertyRef || !userId) {
+      throw new Error(error?.error || 'Não autorizado')
+    }
+
+    const ownerFolderId =
+      typeof propertyData.ownerId === 'string' ? propertyData.ownerId : userId
 
     const newImages = formData.getAll('newImages') as File[]
     const imagesToDeleteJSON = formData.get('imagesToDelete') as string | null
@@ -76,16 +75,10 @@ export async function updatePropertyGallery(formData: FormData) {
       : []
 
     const [uploadedPaths] = await Promise.all([
-      uploadNewImages(newImages, userId, propertyId),
+      uploadNewImages(newImages, ownerFolderId, propertyId),
       deleteOldImages(imagesToDelete),
     ])
     newImagePaths = uploadedPaths
-
-    const propertyRef = db
-      .collection('properties')
-      .doc(userId)
-      .collection('user_properties')
-      .doc(propertyId)
 
     await db.runTransaction(async transaction => {
       const docSnap = await transaction.get(propertyRef)
