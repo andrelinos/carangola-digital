@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 import type { PropertyProps } from '@/_types/property'
 import { deleteProperty } from '@/actions/properties/delete-property'
 import { userToggleFeaturedProperty } from '@/actions/properties/user-toggle-featured-property'
+import { userTogglePropertyBeacon } from '@/actions/properties/user-toggle-property-beacon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -44,6 +45,7 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
   const [isTogglingFeature, setIsTogglingFeature] = useState<string | null>(
     null
   )
+  const [isTogglingBeacon, setIsTogglingBeacon] = useState<string | null>(null)
 
   // NOVO: useEffect ajustado com delay para evitar conflito de hidratação/rotas
   useEffect(() => {
@@ -112,6 +114,44 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
       } finally {
         setIsDeleting(false)
       }
+    }
+  }
+
+  const handleToggleBeacon = async (property: PropertyProps) => {
+    const currentStatus = Boolean(property.isBeaconActive)
+
+    if (!currentStatus && (!property.latitude || !property.longitude)) {
+      toast.info('Defina primeiro a localização do imóvel no mapa.')
+      router.push(`/imoveis/${property.slug}#mapa-imovel`)
+      return
+    }
+
+    setIsTogglingBeacon(property.id)
+    try {
+      const result = await userTogglePropertyBeacon({
+        propertyId: property.id,
+        isBeaconActive: !currentStatus,
+      })
+
+      if (result.success) {
+        toast.success(
+          result.message ||
+            (!currentStatus
+              ? 'Imóvel ativado no mapa!'
+              : 'Imóvel ocultado do mapa.')
+        )
+        setProperties(prev =>
+          prev.map(p =>
+            p.id === property.id ? { ...p, isBeaconActive: !currentStatus } : p
+          )
+        )
+      } else {
+        toast.error(result.message)
+      }
+    } catch {
+      toast.error('Erro ao processar a ação. Tente novamente.')
+    } finally {
+      setIsTogglingBeacon(null)
     }
   }
 
@@ -359,20 +399,21 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>
-                          router.push(
-                            `/dashboard/imoveis/beacon/${property.slug}`
-                          )
-                        }
+                        onClick={() => handleToggleBeacon(property)}
+                        disabled={isTogglingBeacon === property.id}
                         className={`h-9 rounded-lg text-xs font-semibold transition-all ${
                           property.isBeaconActive
                             ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
                             : 'border-border bg-secondary/60 text-muted-foreground hover:bg-accent hover:text-foreground'
                         }`}
                       >
-                        <MapPin
-                          className={`mr-1.5 size-3.5 ${property.isBeaconActive ? 'fill-current' : ''}`}
-                        />
+                        {isTogglingBeacon === property.id ? (
+                          <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                        ) : (
+                          <MapPin
+                            className={`mr-1.5 size-3.5 ${property.isBeaconActive ? 'fill-current' : ''}`}
+                          />
+                        )}
                         {property.isBeaconActive ? 'No Mapa' : 'Ativar Mapa'}
                       </Button>
                     </div>

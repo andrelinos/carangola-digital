@@ -1,6 +1,7 @@
 'use server'
 
 import { Timestamp } from 'firebase-admin/firestore'
+import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth/next'
 
 import { authOptions } from '@/lib/auth'
@@ -28,13 +29,15 @@ export async function createOrUpdatePropertyAddress(formData: FormData) {
   try {
     const propertyId = formData.get('propertyId') as string
     const addressJSON = formData.get('address') as string | null
+    const slug = formData.get('slug') as string | null
 
-    const address = addressJSON ? JSON.parse(addressJSON) : ''
-    const { title } = address
+    const parsedAddress = addressJSON ? JSON.parse(addressJSON) : null
 
-    if (!propertyId || !address) {
+    if (!propertyId || !parsedAddress) {
       throw new Error('Parâmetros ausentes')
     }
+
+    const { title, ...addressFields } = parsedAddress
 
     const propertyRef = db
       .collection('properties')
@@ -42,17 +45,25 @@ export async function createOrUpdatePropertyAddress(formData: FormData) {
       .collection('user_properties')
       .doc(propertyId)
 
-    const normalizedTitle = normalizeText(title)
-
-    const keywords = generateKeywords(title)
-
-    await propertyRef.update({
-      ...address,
-      title,
-      nameLower: normalizedTitle,
-      keywords: keywords,
+    const updatePayload: Record<string, unknown> = {
+      ...addressFields,
       updatedAt: Timestamp.now().toMillis(),
-    })
+    }
+
+    if (typeof title === 'string' && title.trim().length > 0) {
+      updatePayload.title = title
+      updatePayload.nameLower = normalizeText(title)
+      updatePayload.keywords = generateKeywords(title)
+    }
+
+    await propertyRef.update(updatePayload)
+
+    revalidatePath('/dashboard/imoveis')
+    revalidatePath('/imoveis')
+    if (slug) {
+      revalidatePath(`/imoveis/${slug}`)
+      revalidatePath(`/dashboard/imoveis/beacon/${slug}`)
+    }
 
     return { success: true }
   } catch (_error) {

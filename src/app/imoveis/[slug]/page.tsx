@@ -18,6 +18,7 @@ import {
 } from './_components'
 import { PropertyDescription } from './_components/property-description'
 import { PropertyImageGallery } from './_components/property-image-gallery'
+import { PropertyLocationMap } from './_components/property-location-map'
 import { PropertyOwnerBar } from './_components/property-owner-bar'
 import { ContentProperty } from './content'
 
@@ -125,9 +126,11 @@ export default async function PropertyDetailPage({
         {(isOwner || isUserAuth) && (
           <PropertyOwnerBar
             propertyId={propertyData.id}
-            slug={propertyData.slug}
             initialIsFeatured={Boolean(propertyData.isFeatured)}
-            isBeaconActive={Boolean(propertyData.isBeaconActive)}
+            initialIsBeaconActive={Boolean(propertyData.isBeaconActive)}
+            hasLocation={Boolean(
+              propertyData.latitude && propertyData.longitude
+            )}
           />
         )}
         <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -204,6 +207,12 @@ export default async function PropertyDetailPage({
             />
           </div>
         </div>
+
+        {/* Bottom Static / Editable Map Section */}
+        <PropertyLocationMap
+          propertyData={propertyData}
+          canEdit={isOwner || isUserAuth}
+        />
       </ContentProperty>
       {/* <PropertyDetailComponentPage
         propertyData={propertyData}
