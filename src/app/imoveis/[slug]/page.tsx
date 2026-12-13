@@ -18,6 +18,7 @@ import {
 } from './_components'
 import { PropertyDescription } from './_components/property-description'
 import { PropertyImageGallery } from './_components/property-image-gallery'
+import { PropertyOwnerBar } from './_components/property-owner-bar'
 import { ContentProperty } from './content'
 
 interface Props {
@@ -92,7 +93,7 @@ export default async function PropertyDetailPage({
   if (!propertyData) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <h1 className="font-bold text-2xl">Imóvel não encontrado</h1>
+        <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
         <Link href="/imoveis" className="text-accent-purple">
           Voltar para a página inicial
         </Link>
@@ -121,21 +122,29 @@ export default async function PropertyDetailPage({
         totalVisits={propertyData?.totalVisits}
         canViewStats={canViewStats}
       >
-        <div className="grid items-start gap-8 lg:grid-cols-3">
-          <div className="relative space-y-8 lg:col-span-2">
+        {(isOwner || isUserAuth) && (
+          <PropertyOwnerBar
+            propertyId={propertyData.id}
+            slug={propertyData.slug}
+            initialIsFeatured={Boolean(propertyData.isFeatured)}
+            isBeaconActive={Boolean(propertyData.isBeaconActive)}
+          />
+        )}
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="relative space-y-5 lg:col-span-2">
             <PropertyImageGallery
               propertyData={propertyData}
               title={propertyData?.title}
               propertyId={propertyData?.id}
               isOwner={isOwner || isUserAuth}
             />
-            <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
               <PropertyTitle
                 propertyData={propertyData}
                 isOwner={isOwner}
                 isUserAuth={isUserAuth}
               />
-              <div className="mt-4 border-slate-100 border-t pt-4">
+              <div className="border-border mt-4 border-t pt-4">
                 <PropertyPrice
                   propertyData={propertyData}
                   isOwner={isOwner}

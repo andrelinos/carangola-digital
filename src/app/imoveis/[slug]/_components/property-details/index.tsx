@@ -11,57 +11,65 @@ interface Props {
 }
 
 export function PropertyDetails({ propertyData, isOwner, isUserAuth }: Props) {
-  if (!propertyData?.characteristics) {
-    return <div />
+  if (!propertyData?.characteristics && !isOwner && !isUserAuth) {
+    return null
   }
   return (
-    <div className="w-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-      <div className="relative mb-6 flex w-fit items-center font-bold text-gray-900 text-xl tracking-tight">
-        Características
-        {(isOwner || isUserAuth) && <EditPropertyDetails data={propertyData} />}
+    <div className="border-border bg-card w-full rounded-2xl border p-5 shadow-xs">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-card-foreground text-lg font-bold tracking-tight">
+          Características
+        </h2>
+        {(isOwner || isUserAuth) && (
+          <div className="shrink-0">
+            <EditPropertyDetails data={propertyData} />
+          </div>
+        )}
       </div>
-      <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Square className="h-6 w-6" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="bg-secondary/50 flex items-center gap-3 rounded-xl p-3">
+          <div className="bg-primary/15 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Square className="size-5" />
           </div>
           <div>
-            <p className="font-medium text-gray-500 text-sm">Área</p>
-            <p className="font-semibold text-gray-900">
-              {propertyData?.characteristics?.area} m²
+            <p className="text-muted-foreground text-xs font-medium">Área</p>
+            <p className="text-card-foreground text-sm font-semibold">
+              {propertyData?.characteristics?.area ?? 0} m²
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Bed className="h-6 w-6" />
+        <div className="bg-secondary/50 flex items-center gap-3 rounded-xl p-3">
+          <div className="bg-primary/15 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Bed className="size-5" />
           </div>
           <div>
-            <p className="font-medium text-gray-500 text-sm">Quartos</p>
-            <p className="font-semibold text-gray-900">
-              {propertyData?.characteristics?.bedrooms}
+            <p className="text-muted-foreground text-xs font-medium">Quartos</p>
+            <p className="text-card-foreground text-sm font-semibold">
+              {propertyData?.characteristics?.bedrooms ?? 0}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Bath className="h-6 w-6" />
+        <div className="bg-secondary/50 flex items-center gap-3 rounded-xl p-3">
+          <div className="bg-primary/15 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Bath className="size-5" />
           </div>
           <div>
-            <p className="font-medium text-gray-500 text-sm">Banheiros</p>
-            <p className="font-semibold text-gray-900">
-              {propertyData?.characteristics?.bathrooms}
+            <p className="text-muted-foreground text-xs font-medium">
+              Banheiros
+            </p>
+            <p className="text-card-foreground text-sm font-semibold">
+              {propertyData?.characteristics?.bathrooms ?? 0}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Car className="h-6 w-6" />
+        <div className="bg-secondary/50 flex items-center gap-3 rounded-xl p-3">
+          <div className="bg-primary/15 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Car className="size-5" />
           </div>
           <div>
-            <p className="font-medium text-gray-500 text-sm">Vagas</p>
-            <p className="font-semibold text-gray-900">
-              {propertyData?.characteristics?.garageSpots}
+            <p className="text-muted-foreground text-xs font-medium">Vagas</p>
+            <p className="text-card-foreground text-sm font-semibold">
+              {propertyData?.characteristics?.garageSpots ?? 0}
             </p>
           </div>
         </div>

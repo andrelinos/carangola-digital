@@ -1,15 +1,17 @@
 'use client'
 
 import {
-  DollarSign,
   Home,
+  Loader2,
   MapPin,
+  Pencil,
   Plus,
   Search,
   Star,
   Tag,
   Trash2,
 } from 'lucide-react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -168,18 +170,18 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
   return (
     <div className="flex w-full flex-col gap-8 pb-10">
       {/* Header Area */}
-      <div className="flex flex-col justify-between gap-4 border-slate-100 border-b pb-6 sm:flex-row sm:items-center dark:border-slate-800">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center dark:border-slate-800">
         <div>
-          <h1 className="font-black text-3xl text-slate-900 tracking-tight dark:text-slate-100">
+          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100">
             Meus Imóveis
           </h1>
-          <p className="mt-1 font-medium text-slate-500 text-sm dark:text-slate-400">
+          <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
             Gerencie seus imóveis cadastrados, status e valores.
           </p>
         </div>
         <Button
           onClick={handleNew}
-          className="flex w-fit items-center gap-2 rounded-xl bg-blue-600 px-6 font-bold text-white shadow-blue-500/20 shadow-md transition hover:bg-blue-700"
+          className="flex w-fit items-center gap-2 rounded-xl bg-blue-600 px-6 font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
         >
           <Plus className="size-4" />
           Novo Imóvel
@@ -189,30 +191,30 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="overflow-hidden border-slate-200 bg-blue-600 shadow-sm dark:border-slate-800 dark:bg-blue-700">
           <CardContent className="p-6">
-            <p className="font-medium text-blue-100 text-sm">
+            <p className="text-sm font-medium text-blue-100">
               Total de Imóveis
             </p>
-            <p className="mt-2 font-bold text-3xl text-white">
+            <p className="mt-2 text-3xl font-bold text-white">
               {properties.length}
             </p>
           </CardContent>
         </Card>
         <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <CardContent className="p-6">
-            <p className="font-medium text-slate-500 text-sm dark:text-slate-400">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Disponíveis
             </p>
-            <p className="mt-2 font-bold text-3xl text-slate-900 dark:text-slate-100">
+            <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-slate-100">
               {properties.filter(p => p.status === 'Disponível').length}
             </p>
           </CardContent>
         </Card>
         <Card className="overflow-hidden border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <CardContent className="p-6">
-            <p className="font-medium text-slate-500 text-sm dark:text-slate-400">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Alugados / Vendidos
             </p>
-            <p className="mt-2 font-bold text-3xl text-slate-900 dark:text-slate-100">
+            <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-slate-100">
               {properties.filter(p => p.status !== 'Disponível').length}
             </p>
           </CardContent>
@@ -230,158 +232,176 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {properties.map(property => (
-          <Card
-            key={property.id}
-            className="overflow-hidden border-slate-200 bg-white shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
-          >
-            <CardContent className="p-0">
-              <div className="p-6">
-                <div className="mb-5 flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                      <Home className="size-6" />
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {properties.map(property => {
+          const thumbUrl = property.thumbnail || property.images?.[0]?.url
+
+          return (
+            <Card
+              key={property.id}
+              className="group border-border bg-card hover:border-primary/40 overflow-hidden shadow-xs transition-all duration-200 hover:shadow-md"
+            >
+              <CardContent className="flex h-full flex-col p-0">
+                {/* Compact Media / Header Banner */}
+                <div className="from-primary/15 via-primary/5 to-secondary relative h-32 w-full overflow-hidden bg-linear-to-br">
+                  {thumbUrl ? (
+                    <Image
+                      src={thumbUrl}
+                      alt={property.title}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                    />
+                  ) : (
+                    <div className="text-primary/60 flex h-full w-full flex-col items-center justify-center gap-1.5">
+                      <Home className="size-7" />
+                      <span className="text-xs font-medium">Sem foto</span>
                     </div>
+                  )}
+
+                  {/* Subtle gradient for badge legibility */}
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/20" />
+
+                  {/* Top-left Status + Featured Badges */}
+                  <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                     <Badge
                       variant="outline"
-                      className={`font-bold text-[10px] uppercase tracking-wider ${
+                      className={`border text-[10px] font-bold tracking-wider uppercase shadow-xs backdrop-blur-md ${
                         property.status === 'Disponível'
-                          ? 'border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
+                          ? 'border-emerald-500/30 bg-emerald-500/90 text-white'
                           : property.status === 'Alugado'
-                            ? 'border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400'
-                            : 'border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400'
+                            ? 'border-amber-500/30 bg-amber-500/90 text-white'
+                            : 'border-border bg-background/90 text-foreground'
                       }`}
                     >
                       {property.status}
                     </Badge>
+                    {property.isFeatured && (
+                      <Badge className="gap-1 border-0 bg-amber-500 text-[10px] font-bold tracking-wider text-white uppercase shadow-xs">
+                        <Star className="size-2.5 fill-white" />
+                        Destaque
+                      </Badge>
+                    )}
                   </div>
 
+                  {/* Top-right Delete button */}
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => handleOpenDeleteModal(property.id)}
-                    className="size-8 rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                    className="bg-background/85 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground absolute top-2.5 right-2.5 size-8 rounded-full shadow-xs backdrop-blur-md transition-colors"
                     title="Excluir Imóvel"
+                    aria-label={`Excluir ${property.title}`}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 className="size-3.5" />
                   </Button>
-                </div>
 
-                <div className="mb-6">
-                  <h2
-                    className="truncate font-bold text-slate-900 text-xl tracking-tight dark:text-slate-100"
-                    title={property.title}
-                  >
-                    {property.title}
-                  </h2>
-                  <div className="mt-4 flex flex-col gap-2.5">
-                    <div className="flex items-center gap-2.5 text-slate-500 text-sm dark:text-slate-400">
-                      <MapPin className="size-4 shrink-0 text-rose-500 dark:text-rose-400" />
-                      <span className="truncate font-medium">
-                        {property.address}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-slate-500 text-sm dark:text-slate-400">
-                      <Tag className="size-4 shrink-0 text-blue-500 dark:text-blue-400" />
-                      <span className="font-medium">
-                        {property.listingType} • {property.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-slate-500 text-sm dark:text-slate-400">
-                      <DollarSign className="size-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                      <span className="font-bold text-slate-900 dark:text-slate-100">
-                        {formatPrice(Number(property.price))}
-                      </span>
-                    </div>
+                  {/* Bottom-left Price Tag */}
+                  <div className="bg-background/90 text-primary absolute bottom-2.5 left-3 rounded-lg px-2.5 py-1 text-sm font-extrabold shadow-xs backdrop-blur-md">
+                    {formatPrice(Number(property.price))}
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-col gap-3 border-slate-100 border-t pt-5 dark:border-slate-800">
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        handleToggleFeature(property.id, !!property.isFeatured)
-                      }
-                      disabled={isTogglingFeature === property.id}
-                      className={`relative h-10 flex-1 overflow-hidden rounded-xl border-0 font-bold text-xs transition-all ${
-                        property.isFeatured
-                          ? 'bg-linear-to-r from-amber-400 to-amber-500 text-white shadow-amber-500/20 shadow-md hover:from-amber-500 hover:to-amber-600'
-                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:bg-slate-700'
-                      }`}
+                {/* Body */}
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="mb-3">
+                    <h2
+                      className="text-card-foreground group-hover:text-primary truncate text-base font-bold tracking-tight transition-colors"
+                      title={property.title}
                     >
-                      {isTogglingFeature === property.id ? (
-                        <svg
-                          className="mr-1.5 size-4 animate-spin"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <title> </title>
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
+                      {property.title}
+                    </h2>
+                    <div className="mt-2 flex flex-col gap-1.5">
+                      <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                        <MapPin className="text-primary/70 size-3.5 shrink-0" />
+                        <span className="truncate font-medium">
+                          {property.address || 'Endereço não informado'}
+                        </span>
+                      </div>
+                      <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                        <Tag className="text-primary/70 size-3.5 shrink-0" />
+                        <span className="font-medium">
+                          {property.listingType} • {property.type}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Footer */}
+                  <div className="border-border/70 mt-auto flex flex-col gap-2 border-t pt-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleToggleFeature(
+                            property.id,
+                            !!property.isFeatured
+                          )
+                        }
+                        disabled={isTogglingFeature === property.id}
+                        className={`h-9 rounded-lg text-xs font-semibold transition-all ${
+                          property.isFeatured
+                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                            : 'border-border bg-secondary/60 text-muted-foreground hover:bg-accent hover:text-foreground'
+                        }`}
+                      >
+                        {isTogglingFeature === property.id ? (
+                          <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                        ) : (
+                          <Star
+                            className={`mr-1.5 size-3.5 ${property.isFeatured ? 'fill-current' : ''}`}
                           />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v8H4z"
-                          />
-                        </svg>
-                      ) : (
-                        <Star
-                          className={`mr-1.5 size-3.5 ${property.isFeatured ? 'fill-white' : ''}`}
+                        )}
+                        {property.isFeatured ? 'Em Destaque' : 'Destacar'}
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          router.push(
+                            `/dashboard/imoveis/beacon/${property.slug}`
+                          )
+                        }
+                        className={`h-9 rounded-lg text-xs font-semibold transition-all ${
+                          property.isBeaconActive
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                            : 'border-border bg-secondary/60 text-muted-foreground hover:bg-accent hover:text-foreground'
+                        }`}
+                      >
+                        <MapPin
+                          className={`mr-1.5 size-3.5 ${property.isBeaconActive ? 'fill-current' : ''}`}
                         />
-                      )}
-                      {property.isFeatured ? 'Em Destaque' : 'Destacar'}
-                    </Button>
+                        {property.isBeaconActive ? 'No Mapa' : 'Ativar Mapa'}
+                      </Button>
+                    </div>
 
                     <Button
-                      variant="outline"
-                      onClick={() =>
-                        router.push(
-                          `/dashboard/imoveis/beacon/${property.slug}`
-                        )
-                      }
-                      className={`relative h-10 flex-1 overflow-hidden rounded-xl border-0 font-bold text-xs transition-all ${
-                        property.isBeaconActive
-                          ? 'bg-linear-to-r from-emerald-400 to-emerald-500 text-white shadow-emerald-500/20 shadow-md hover:from-emerald-500 hover:to-emerald-600'
-                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:bg-slate-700'
-                      }`}
+                      size="sm"
+                      onClick={() => handleView(property.slug)}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 w-full rounded-lg text-xs font-semibold shadow-xs transition-all"
                     >
-                      <MapPin
-                        className={`mr-1.5 size-3.5 ${property.isBeaconActive ? 'fill-white' : ''}`}
-                      />
-                      {property.isBeaconActive ? 'No Mapa' : 'Mapa'}
+                      <Pencil className="mr-1.5 size-3.5" />
+                      Gerenciar e Editar Imóvel
                     </Button>
                   </div>
-
-                  <Button
-                    onClick={() => handleView(property.slug)}
-                    className="h-11 w-full rounded-xl bg-slate-900 font-bold text-white transition-all hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
-                  >
-                    Gerenciar Imóvel
-                  </Button>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          )
+        })}
       </div>
 
       {properties?.length === 0 && (
-        <div className="mt-4 flex flex-col items-center justify-center rounded-3xl border border-slate-200 border-dashed bg-white py-24 text-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 rounded-full bg-slate-50 p-4 dark:bg-slate-800">
-            <Home className="size-10 text-slate-400 dark:text-slate-500" />
+        <div className="border-border bg-card mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
+          <div className="bg-secondary mb-4 rounded-full p-4">
+            <Home className="text-muted-foreground size-10" />
           </div>
-          <h2 className="font-bold text-slate-900 text-xl dark:text-slate-100">
+          <h2 className="text-foreground text-xl font-bold">
             Nenhum imóvel {termsToSearch ? 'encontrado' : 'cadastrado'}
           </h2>
-          <p className="mt-2 max-w-sm font-medium text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground mt-2 max-w-sm font-medium">
             {termsToSearch
               ? 'A busca não retornou resultados.'
               : 'Você ainda não possui imóveis cadastrados na plataforma.'}
@@ -389,7 +409,7 @@ export function PropertyComponentAdmin({ data }: PropertyComponentProps) {
           {!termsToSearch && (
             <Button
               onClick={handleNew}
-              className="mt-6 h-11 rounded-xl bg-blue-600 px-6 font-bold text-white shadow-blue-500/20 shadow-md transition-all hover:bg-blue-700"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 mt-6 h-10 rounded-xl px-6 font-bold shadow-sm transition-all"
             >
               <Plus className="mr-2 size-4" />
               Cadastrar Imóvel
