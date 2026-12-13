@@ -16,6 +16,7 @@ import {
 import { useRouter } from 'next/navigation'
 import type { Session } from 'next-auth'
 import { signOut } from 'next-auth/react'
+import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -30,33 +31,17 @@ export function Menus({ session }: Props) {
   const router = useRouter()
 
   const [isOpen, setIsOpen] = useState(false)
-
-  const [isDarkMode, setIsDarkMode] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
 
   useEffect(() => {
-    const theme = localStorage.getItem('theme')
-    if (
-      theme === 'dark' ||
-      (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      document.documentElement.classList.add('dark')
-      setIsDarkMode(true)
-    } else {
-      document.documentElement.classList.remove('dark')
-      setIsDarkMode(false)
-    }
+    setMounted(true)
   }, [])
 
+  const isDarkMode = mounted && resolvedTheme === 'dark'
+
   const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.classList.remove('dark')
-      localStorage.setItem('theme', 'light')
-      setIsDarkMode(false)
-    } else {
-      document.documentElement.classList.add('dark')
-      localStorage.setItem('theme', 'dark')
-      setIsDarkMode(true)
-    }
+    setTheme(isDarkMode ? 'light' : 'dark')
   }
 
   const hasProfileLink = session?.user?.hasProfileLink
@@ -89,15 +74,18 @@ export function Menus({ session }: Props) {
       <div className="">
         {/* O botão "Hambúrguer" para abrir o menu mobile */}
         <button type="button" className="p-0" onClick={handleOpen}>
-          <Menu className="flex size-8 text-muted-foreground" />
+          <Menu className="text-muted-foreground flex size-8" />
         </button>
 
         {/* O menu modal em tela cheia */}
         <div
-          className={clsx('w-full items-center gap-4 bg-muted', {
-            'fixed inset-0 z-50 flex flex-col': isOpen,
-            hidden: !isOpen,
-          })}
+          className={clsx(
+            'bg-background/95 text-foreground w-full items-center gap-4 backdrop-blur-md',
+            {
+              'fixed inset-0 z-50 flex flex-col': isOpen,
+              hidden: !isOpen,
+            }
+          )}
         >
           <div className="flex w-full items-center justify-end p-6">
             <button type="button" className="p-0" onClick={handleOpen}>
@@ -110,9 +98,9 @@ export function Menus({ session }: Props) {
                 href="/"
                 title="Página inicial"
                 variant="scale"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <Home className="size-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <Home className="text-muted-foreground group-hover:text-primary size-5" />
                 Página inicial
               </Link>
               {session && (
@@ -120,9 +108,9 @@ export function Menus({ session }: Props) {
                   variant="scale"
                   href="/dashboard"
                   title="Painel de controle"
-                  className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                  className="group text-foreground hover:text-primary flex text-xl font-medium"
                 >
-                  <LayoutPanelLeft className="text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                  <LayoutPanelLeft className="text-muted-foreground group-hover:text-primary" />
                   Painel de controle
                 </Link>
               )}
@@ -131,9 +119,9 @@ export function Menus({ session }: Props) {
                 href="/business"
                 title="Estabelecimentos comerciais"
                 variant="scale"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <Store className="size-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <Store className="text-muted-foreground group-hover:text-primary size-5" />
                 Comércios e Serviços
               </Link>
 
@@ -141,9 +129,9 @@ export function Menus({ session }: Props) {
                 href="/imoveis"
                 title="Imóveis comerciais e residenciais"
                 variant="scale"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <BuildingIcon className="size-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <BuildingIcon className="text-muted-foreground group-hover:text-primary size-5" />
                 Imóveis e Relacionados
               </Link>
 
@@ -151,9 +139,9 @@ export function Menus({ session }: Props) {
                 variant="scale"
                 href="/achados-e-perdidos"
                 title="Achados e Perdidos"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <Search className="size-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <Search className="text-muted-foreground group-hover:text-primary size-5" />
                 Achados e Perdidos
               </Link>
 
@@ -161,18 +149,18 @@ export function Menus({ session }: Props) {
                 variant="scale"
                 href="/como-funciona"
                 title="Como funciona"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <ChatBubbleQuestion className="text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <ChatBubbleQuestion className="text-muted-foreground group-hover:text-primary" />
                 Como funciona
               </Link>
               <Link
                 variant="scale"
                 href="/telefones-uteis"
                 title="Telefones úteis"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <PhoneCall className="text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <PhoneCall className="text-muted-foreground group-hover:text-primary" />
                 Telefones úteis
               </Link>
             </ul>
@@ -183,13 +171,13 @@ export function Menus({ session }: Props) {
                 variant="scale"
                 href="/criar"
                 title="Criar perfil"
-                className="group flex font-medium text-gray-700 text-xl hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
+                className="group text-foreground hover:text-primary flex text-xl font-medium"
               >
-                <CardShield className="text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <CardShield className="text-muted-foreground group-hover:text-primary" />
                 Criar perfil
               </Link>
             )}
-            <div className="mx-auto mt-8 flex w-full max-w-xs flex-col items-center justify-center gap-4 border-gray-400/30 border-t py-8">
+            <div className="border-border mx-auto mt-8 flex w-full max-w-xs flex-col items-center justify-center gap-4 border-t py-8">
               {session ? (
                 <Button
                   onClick={handleLogOut}
@@ -213,7 +201,7 @@ export function Menus({ session }: Props) {
                 <Button
                   variant="ghost"
                   onClick={toggleTheme}
-                  className="text-foreground transition-colors hover:cursor-pointer hover:bg-accent hover:ring-1 hover:ring-gray-400/20"
+                  className="text-foreground hover:bg-accent transition-colors hover:cursor-pointer hover:ring-1 hover:ring-gray-400/20"
                   aria-label="Alternar tema"
                 >
                   {isDarkMode ? (

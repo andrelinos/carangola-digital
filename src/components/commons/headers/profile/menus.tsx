@@ -50,13 +50,16 @@ export function Menus({
   return (
     <>
       <button type="button" className="p-0" onClick={handleOpen}>
-        <Menu className="flex size-8 text-zinc-700" />
+        <Menu className="text-foreground flex size-8" />
       </button>
       <div
-        className={clsx('w-full items-center gap-4 bg-white', {
-          'fixed inset-0 z-50 flex flex-col': isOpen,
-          hidden: !isOpen,
-        })}
+        className={clsx(
+          'bg-background/95 text-foreground w-full items-center gap-4 backdrop-blur-md',
+          {
+            'fixed inset-0 z-50 flex flex-col': isOpen,
+            hidden: !isOpen,
+          }
+        )}
       >
         <div className="flex w-full items-center justify-end p-6">
           <button type="button" className="p-0" onClick={handleOpen}>

@@ -27,12 +27,12 @@ export function DropdownMenu({ LogOut, userInfo }: DropdownMenuProps) {
     <div className="md:relative" onMouseLeave={handleOpenMenu}>
       <button
         type="button"
-        className="group w-fit rounded-lg bg-zinc-100 px-2 py-1 hover:cursor-pointer hover:bg-blue-500"
+        className="group bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground w-fit rounded-lg px-2 py-1 hover:cursor-pointer"
         onClick={handleOpenMenu}
         onMouseEnter={handleOpenMenu}
       >
         <div className="flex w-full items-center justify-start gap-1">
-          <div className="flex size-8 min-w-8 items-center justify-center overflow-hidden rounded-full bg-white font-medium text-sm">
+          <div className="bg-card text-card-foreground flex size-8 min-w-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium">
             {userInfo?.image ? (
               <Image
                 src={userInfo?.image}
@@ -46,16 +46,16 @@ export function DropdownMenu({ LogOut, userInfo }: DropdownMenuProps) {
             )}
           </div>
           <div className="hidden items-center gap-1 md:flex">
-            <span className="w-40 text-nowrap text-left font-medium group-hover:text-white">
+            <span className="w-40 text-left font-medium text-nowrap group-hover:text-white">
               {userInfo?.name}
             </span>
-            <ChevronDown className="size-6 stroke-1 text-zinc-700 group-hover:text-white" />
+            <ChevronDown className="text-muted-foreground group-hover:text-primary-foreground size-6 stroke-1" />
           </div>
         </div>
       </button>
       {menuIsOpen && (
         <div className="absolute right-6 w-[240px] bg-transparent py-1 font-medium transition-all duration-300 ease-in-out md:top-10 md:right-0 md:w-full">
-          <div className="w-full rounded-lg border border-blue-500 bg-white py-2 font-medium text-zinc-700">
+          <div className="border-border bg-popover text-popover-foreground w-full rounded-lg border py-2 font-medium shadow-md">
             <div className="flex flex-col gap-2 py-4">
               <Link
                 href={`/${userInfo?.myProfileLink}`}

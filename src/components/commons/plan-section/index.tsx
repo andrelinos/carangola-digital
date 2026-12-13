@@ -23,7 +23,7 @@ export async function PricingPlans() {
       disable: false,
       buttonText: 'Começar Grátis',
       buttonVariant: 'outline' as const,
-      cardClass: 'bg-gray-50 border-gray-200',
+      cardClass: 'bg-card border-border text-card-foreground',
       features: [
         { name: 'Perfil básico do estabelecimento', included: true },
         {
@@ -48,7 +48,7 @@ export async function PricingPlans() {
       buttonText: `Escolher ${plansBusinessConfig.basic.title}`,
       buttonVariant: 'default' as const,
       cardClass:
-        'bg-gradient-to-br from-gray-900 shadow-3xl to-gray-800 text-white',
+        'bg-linear-to-br from-blue-700 to-blue-950 border-blue-600/50 text-white shadow-xl',
       features: [
         {
           name: `${plansBusinessConfig.basic.addresses.quantity} Endereços`,
@@ -76,7 +76,8 @@ export async function PricingPlans() {
       disable: false,
       buttonText: `Escolher ${plansBusinessConfig.pro.title}`,
       buttonVariant: 'secondary' as const,
-      cardClass: 'bg-white border-2 border-primary shadow-lg',
+      cardClass:
+        'bg-card border-2 border-primary text-card-foreground shadow-lg',
       features: [
         {
           name: 'Destaque no Topo das Buscas',
@@ -119,13 +120,13 @@ export async function PricingPlans() {
   ]
 
   return (
-    <section id="plan" className="bg-white py-20">
+    <section id="plan" className="bg-background py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center">
-          <h2 className="mb-4 font-bold text-3xl text-gray-900 md:text-4xl">
+          <h2 className="text-foreground mb-4 text-3xl font-bold md:text-4xl">
             Escolha o plano ideal para seu negócio
           </h2>
-          <p className="mx-auto max-w-2xl text-gray-600 text-lg">
+          <p className="text-muted-foreground mx-auto max-w-2xl text-lg">
             Desde perfis básicos até recursos avançados de marketing e análise
           </p>
         </div>
@@ -140,7 +141,7 @@ export async function PricingPlans() {
             >
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 transform">
-                  <span className="rounded-full bg-primary px-4 py-1 font-semibold text-sm">
+                  <span className="bg-primary text-primary-foreground rounded-full px-4 py-1 text-sm font-semibold shadow-sm">
                     Mais Popular
                   </span>
                 </div>
@@ -148,8 +149,8 @@ export async function PricingPlans() {
 
               <CardContent className="p-8">
                 <div className="mb-8 text-center">
-                  <h3 className="mb-2 font-bold text-2xl">{plan.name}</h3>
-                  <div className="mb-1 font-bold text-4xl">
+                  <h3 className="mb-2 text-2xl font-bold">{plan.name}</h3>
+                  <div className="mb-1 text-4xl font-bold">
                     {formatPrice(plan.price)}
                   </div>
                   <p className="text-sm opacity-80">{plan.period}</p>

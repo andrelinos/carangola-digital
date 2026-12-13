@@ -70,7 +70,7 @@ export default function RootLayout({
     <html lang="pt" suppressHydrationWarning>
       <body
         className={cn(
-          'bg-background text-content-body antialiased',
+          'bg-background text-foreground antialiased',
           quicksand.className
         )}
       >
@@ -83,11 +83,10 @@ export default function RootLayout({
               {children}
               <CookieBanner />
             </PageTransition>
+            <Toaster richColors position="top-right" />
+            <Footer />
           </ThemeProvider>
         </AuthProvider>
-
-        <Toaster richColors position="top-right" />
-        <Footer />
       </body>
     </html>
   )

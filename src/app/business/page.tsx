@@ -103,7 +103,7 @@ export default async function BusinessLandingPage(props: PageProps) {
         featuredProfiles.length > 0 &&
         category === 'Todos' &&
         !searchTerm && (
-          <section className="relative overflow-hidden bg-slate-50 py-8 dark:bg-slate-900/50">
+          <section className="border-border/60 bg-secondary/40 relative overflow-hidden border-y py-8">
             <div className="absolute inset-0 bg-[url('/images/grid.svg')] [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] bg-center opacity-20 dark:bg-[url('/images/grid-dark.svg')]" />
             <div className="relative container mx-auto">
               <div className="mb-5 flex flex-col items-center justify-between gap-2 px-4 md:flex-row md:items-end">

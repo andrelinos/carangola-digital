@@ -63,7 +63,7 @@ export default function SearchFormBusiness() {
     <div className="mx-auto flex w-full flex-col items-center">
       <form
         onSubmit={onSubmit}
-        className="group bg-background/80 relative mx-auto flex w-full flex-col gap-2 rounded-2xl p-2 shadow-md ring-1 ring-black/5 backdrop-blur-xl md:flex-row md:items-center dark:bg-slate-900/80 dark:ring-white/10"
+        className="group bg-background/90 ring-border/70 relative mx-auto flex w-full flex-col gap-2 rounded-2xl p-2 shadow-sm ring-1 backdrop-blur-xl md:flex-row md:items-center"
       >
         {/* Keyword Search Input */}
         <div className="relative flex-1">

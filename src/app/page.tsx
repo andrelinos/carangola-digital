@@ -32,7 +32,7 @@ export default async function Home() {
   ])
 
   return (
-    <div className="min-h-screen w-full bg-white dark:bg-slate-950">
+    <div className="bg-background min-h-screen w-full">
       <main>
         <HomeHero />
 

@@ -13,9 +13,9 @@ function getCookie(name: string): string | null {
 
 function CookieConfigModal({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="mx-auto max-w-md rounded-md bg-white p-6">
-        <h2 className="mb-4 font-bold text-xl">Configurações de Cookies</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs">
+      <div className="border-border bg-card text-card-foreground mx-auto max-w-md rounded-xl border p-6 shadow-xl">
+        <h2 className="mb-4 text-xl font-bold">Configurações de Cookies</h2>
         <p className="mb-4">
           Para configurar os cookies, acesse as configurações do seu navegador.
           As instruções podem variar de acordo com o navegador.
@@ -81,8 +81,8 @@ export function CookieBanner() {
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-50 flex flex-col items-center justify-between bg-gray-800 p-4 text-white md:flex-row">
-        <p className="text-center text-sm md:text-left">
+      <div className="border-border bg-card/95 text-card-foreground fixed inset-x-0 bottom-0 z-50 flex flex-col items-center justify-between border-t p-4 shadow-lg backdrop-blur-md md:flex-row">
+        <p className="text-muted-foreground text-center text-sm md:text-left">
           Este site utiliza cookies para melhorar a experiência do usuário. Ao
           clicar em "Aceitar" você consente com o uso de cookies. Para mais
           controle, configure os cookies no seu navegador.
@@ -90,13 +90,14 @@ export function CookieBanner() {
         <div className="mt-2 flex gap-2 md:mt-0">
           <Button
             onClick={handleAccept}
-            className="rounded bg-green-600 px-4 py-2 text-sm transition-colors hover:bg-green-700"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg px-4 py-2 text-sm transition-colors"
           >
             Aceitar
           </Button>
           <Button
+            variant="outline"
             onClick={handleConfigure}
-            className="rounded bg-blue-600 px-4 py-2 text-sm transition-colors hover:bg-blue-700"
+            className="rounded-lg px-4 py-2 text-sm"
           >
             Configurar
           </Button>

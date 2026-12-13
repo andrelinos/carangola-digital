@@ -14,13 +14,13 @@ export async function LogInOutButton() {
         <Button type="submit" variant="ghost" className="w-full">
           {session ? (
             <div className="flex w-full items-center justify-end gap-2">
-              <span className="text-zinc-600">Sair</span>
-              <LogOut className="size-6 stroke-1 text-zinc-700 hover:cursor-pointer" />
+              <span className="text-muted-foreground">Sair</span>
+              <LogOut className="text-foreground size-6 stroke-1 hover:cursor-pointer" />
             </div>
           ) : (
             <div className="flex w-full items-center justify-end gap-2">
-              <span className="text-zinc-600">Entrar</span>
-              <LogOut className="size-6 stroke-1 text-zinc-700 hover:cursor-pointer" />
+              <span className="text-muted-foreground">Entrar</span>
+              <LogOut className="text-foreground size-6 stroke-1 hover:cursor-pointer" />
             </div>
           )}
         </Button>
