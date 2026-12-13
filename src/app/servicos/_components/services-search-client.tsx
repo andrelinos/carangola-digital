@@ -1,15 +1,15 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { Briefcase, Loader2, Phone, Search } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Search, Loader2, Briefcase, Phone } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import type { ServiceListingCardData } from '@/_types/service-listing'
 import { getPaginatedServices } from '@/actions/services/get-paginated-services'
 import { searchServices } from '@/actions/services/search-services'
 import { categories } from '@/assets/data/categories'
-import type { ServiceListingCardData } from '@/_types/service-listing'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
 
 const ALL_CATEGORY = 'Todos'
 const PRICE_TYPE_LABEL: Record<string, string> = {
@@ -24,9 +24,9 @@ function ServiceCard({ service }: { service: ServiceListingCardData }) {
     : null
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <article className="group border-border bg-card flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-shadow hover:shadow-md">
       {/* Thumbnail */}
-      <div className="relative aspect-video w-full overflow-hidden bg-muted/50">
+      <div className="bg-muted/50 relative aspect-video w-full overflow-hidden">
         {service.thumbnailUrl ? (
           <img
             src={service.thumbnailUrl}
@@ -35,11 +35,11 @@ function ServiceCard({ service }: { service: ServiceListingCardData }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Briefcase className="size-10 text-muted-foreground/30" />
+            <Briefcase className="text-muted-foreground/30 size-10" />
           </div>
         )}
         {service.isHighlighted && (
-          <span className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 font-semibold text-white text-xs shadow">
+          <span className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-semibold text-white shadow">
             ⭐ Destaque
           </span>
         )}
@@ -51,7 +51,7 @@ function ServiceCard({ service }: { service: ServiceListingCardData }) {
           <Badge variant="secondary" className="mb-2 text-xs">
             {service.category}
           </Badge>
-          <h2 className="font-semibold text-foreground leading-tight">
+          <h2 className="text-foreground leading-tight font-semibold">
             {service.title}
           </h2>
         </div>
@@ -61,7 +61,7 @@ function ServiceCard({ service }: { service: ServiceListingCardData }) {
           {service.priceType === 'on-request' ? (
             <span className="text-muted-foreground">Consultar preço</span>
           ) : (
-            <span className="font-semibold text-primary">
+            <span className="text-primary font-semibold">
               {PRICE_TYPE_LABEL[service.priceType]}{' '}
               {service.price
                 ? `R$ ${(service.price / 100).toFixed(2).replace('.', ',')}`
@@ -146,10 +146,15 @@ export function ServicesSearchClient({
 
       if (q.trim().length >= 3) {
         const sr = await searchServices(q)
-        const filtered = cat !== ALL_CATEGORY ? sr.filter(s => s.category === cat) : sr
+        const filtered =
+          cat !== ALL_CATEGORY ? sr.filter(s => s.category === cat) : sr
         result = { services: filtered, lastDocId: null, hasMore: false }
       } else {
-        result = await getPaginatedServices(cat === ALL_CATEGORY ? null : cat, null, 12)
+        result = await getPaginatedServices(
+          cat === ALL_CATEGORY ? null : cat,
+          null,
+          12
+        )
       }
 
       setServices(result.services)
@@ -185,11 +190,11 @@ export function ServicesSearchClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {/* Search bar */}
       <form onSubmit={handleSearch} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             id="services-search-input"
             placeholder="Buscar serviço..."
@@ -224,12 +229,12 @@ export function ServicesSearchClient({
       {/* Results */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="size-8 animate-spin text-primary" />
+          <Loader2 className="text-primary size-8 animate-spin" />
         </div>
       ) : services.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-          <Briefcase className="size-10 text-muted-foreground/40" />
-          <p className="font-semibold text-foreground">
+          <Briefcase className="text-muted-foreground/40 size-10" />
+          <p className="text-foreground font-semibold">
             Nenhum serviço encontrado
           </p>
           <p className="text-muted-foreground text-sm">
@@ -238,7 +243,7 @@ export function ServicesSearchClient({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {services.map(service => (
               <ServiceCard key={service.id} service={service} />
             ))}

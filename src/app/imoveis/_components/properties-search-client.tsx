@@ -172,7 +172,7 @@ export function PropertiesSearchClient({
         initialCategory !== 'Todos' ||
         initialListingType !== 'Todos' ? (
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-primary text-sm">
+            <div className="border-primary/20 bg-primary/10 text-primary flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm">
               <Search className="size-4" />
               <p>
                 Buscando por:{' '}
@@ -195,10 +195,10 @@ export function PropertiesSearchClient({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-slate-600 text-sm dark:bg-slate-800 dark:text-slate-300">
+          <div className="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex size-2 rounded-full bg-primary"></span>
+              <span className="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"></span>
+              <span className="bg-primary relative inline-flex size-2 rounded-full"></span>
             </span>
             <p>Mostrando todos os imóveis</p>
           </div>
@@ -212,7 +212,7 @@ export function PropertiesSearchClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.98 }}
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
         >
           {properties.map((property, i) => (
             <PropertyCard key={property.id + String(i)} property={property} />
@@ -223,20 +223,20 @@ export function PropertiesSearchClient({
       {/* Loading / End Reach */}
       <div
         ref={loaderRef}
-        className="mt-12 flex flex-col items-center justify-center gap-4 py-12"
+        className="mt-6 flex flex-col items-center justify-center gap-4 py-6"
       >
         {loading && (
           <div className="flex items-center gap-3">
-            <div className="size-3 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]"></div>
-            <div className="size-3 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]"></div>
-            <div className="size-3 animate-bounce rounded-full bg-primary"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full [animation-delay:-0.3s]"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full [animation-delay:-0.15s]"></div>
+            <div className="bg-primary size-3 animate-bounce rounded-full"></div>
           </div>
         )}
 
         {!loading && !propertiesHasMore && properties.length > 0 && (
           <div className="flex flex-col items-center gap-2 text-slate-400">
             <div className="mb-2 h-px w-24 bg-slate-200 dark:bg-slate-800"></div>
-            <p className="font-medium text-sm italic">
+            <p className="text-sm font-medium italic">
               Você chegou ao final da lista
             </p>
           </div>
