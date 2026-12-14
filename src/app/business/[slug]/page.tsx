@@ -239,9 +239,8 @@ export default async function BusinessId({ params }: Props) {
               {!profileData.hasOwner && (
                 <div className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20">
                   <Link
-                    href={`/reivindicar-empresa?slug=${profileData.slug}&businessId=${profileData.id}`}
+                    href={`/reivindicar-empresa?slug=${profileData.slug}`}
                     className="group flex flex-col items-center gap-2 text-center text-sm"
-                    target="_blank"
                   >
                     <ShieldCheck className="size-8 text-blue-500 transition-transform group-hover:scale-110" />
                     <span className="font-bold text-blue-900 dark:text-blue-100">
