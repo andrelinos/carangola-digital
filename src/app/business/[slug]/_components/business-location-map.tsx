@@ -323,7 +323,7 @@ export function BusinessLocationMap({
               businesses={businessMarker}
               centerLat={activeCoords.latitude}
               centerLng={activeCoords.longitude}
-              zoom={16}
+              zoom={18}
               isStatic={!isEditing}
               isEditable={canEdit && isEditing}
               heightClassName={
