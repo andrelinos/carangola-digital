@@ -55,6 +55,32 @@ export default async function ReivindicarEmpresaPage({
     )
   }
 
+  if (profile.userId === session.user.id) {
+    return (
+      <div className="bg-background flex min-h-[70vh] items-center justify-center p-4">
+        <div className="border-border bg-card w-full max-w-md rounded-2xl border p-8 text-center shadow-sm">
+          <div className="bg-primary/15 text-primary mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl">
+            <UserCheck className="size-7" />
+          </div>
+          <h1 className="text-card-foreground text-xl font-bold">
+            Este perfil já é seu
+          </h1>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Você já é o proprietário de <strong>{profile.name}</strong> e pode
+            editá-lo diretamente.
+          </p>
+          <Link
+            href={`/business/${profile.slug}`}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition"
+          >
+            <ArrowLeft className="size-4" />
+            Ir para o perfil
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   if (profile.hasOwner) {
     return (
       <div className="bg-background flex min-h-[70vh] items-center justify-center p-4">

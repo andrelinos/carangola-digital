@@ -236,7 +236,7 @@ export default async function BusinessId({ params }: Props) {
                 />
               </div>
 
-              {!profileData.hasOwner && (
+              {!profileData.hasOwner && !isOwner && (
                 <div className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20">
                   <Link
                     href={`/reivindicar-empresa?slug=${profileData.slug}`}

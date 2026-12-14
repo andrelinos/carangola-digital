@@ -44,6 +44,13 @@ export async function createClaimRequest(
       return { success: false, error: 'Empresa não encontrada.' }
     }
 
+    if (profile.userId === user.id) {
+      return {
+        success: false,
+        error: 'Você já é o proprietário desta empresa.',
+      }
+    }
+
     if (profile.hasOwner) {
       return {
         success: false,
