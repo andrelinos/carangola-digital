@@ -8,6 +8,7 @@ import { getPaginatedProperties } from '@/actions/properties/get-paginated-prope
 import { PropertiesCTA } from '@/app/_components/properties-cta'
 import { authOptions } from '@/lib/auth'
 import { trackServerEvent } from '@/lib/mixpanel'
+import { formatPrice } from '@/utils/format-price'
 import { ClientHero } from './_components/client-hero'
 import { PropertiesSearchClient } from './_components/properties-search-client'
 
@@ -168,15 +169,19 @@ export default async function PropertiesPage(props: PageProps) {
                           {property.title}
                         </h3>
                         <p className="text-muted-foreground mt-1 line-clamp-1 text-xs">
-                          {property.neighborhood}, {property.city}
+                          {[
+                            property.neighborhood,
+                            property.city || 'Carangola/MG',
+                          ]
+                            .filter(Boolean)
+                            .join(', ')}
                         </p>
                       </div>
                       <div className="mt-3 flex items-center justify-between">
                         <span className="text-primary text-lg font-black">
-                          {new Intl.NumberFormat('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                          }).format(property.price)}
+                          {formatPrice(property.price, {
+                            defaultOnInvalid: 'Consultar',
+                          })}
                         </span>
                       </div>
                     </div>
