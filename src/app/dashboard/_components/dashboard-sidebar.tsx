@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   PanelLeft,
   Shield,
+  ShieldCheck,
   StoreIcon,
   UserCircle,
 } from 'lucide-react'
@@ -67,7 +68,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
           variant="outline"
           size="icon"
           onClick={toggleSidebar}
-          className="fixed top-[84px] left-6 z-40 rounded-full border-slate-200 bg-white shadow-md md:hidden dark:border-slate-850 dark:bg-slate-900"
+          className="dark:border-slate-850 fixed top-[84px] left-6 z-40 rounded-full border-slate-200 bg-white shadow-md md:hidden dark:bg-slate-900"
         >
           <PanelLeft className="size-5 opacity-70 dark:text-slate-300" />
         </Button>
@@ -75,7 +76,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
 
       <aside
         className={cn(
-          'fixed top-[72px] left-0 z-30 h-[calc(100vh-72px)] w-64 transform border-slate-100 border-r bg-white px-4 py-8 text-slate-900 transition-transform duration-500 ease-in-out dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-100',
+          'fixed top-[72px] left-0 z-30 h-[calc(100vh-72px)] w-64 transform border-r border-slate-100 bg-white px-4 py-8 text-slate-900 transition-transform duration-500 ease-in-out dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-100',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full',
           'md:translate-x-0'
         )}
@@ -83,14 +84,14 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
         <div className="flex h-full flex-col">
           {/* Logo Area */}
           <div className="mb-10 flex items-center gap-3 px-2">
-            <div className="rounded-2xl bg-primary/10 p-2 dark:bg-primary/20">
-              <LayoutDashboard className="size-6 text-primary" />
+            <div className="bg-primary/10 dark:bg-primary/20 rounded-2xl p-2">
+              <LayoutDashboard className="text-primary size-6" />
             </div>
             <div>
-              <h2 className="font-black text-slate-900 leading-none tracking-tighter dark:text-slate-100">
+              <h2 className="leading-none font-black tracking-tighter text-slate-900 dark:text-slate-100">
                 PAINEL
               </h2>
-              <p className="font-bold text-[10px] text-slate-400 uppercase tracking-widest dark:text-slate-500">
+              <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
                 Controle Geral
               </p>
             </div>
@@ -99,7 +100,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
           <nav className="flex-1 space-y-6">
             {/* Grupo: Principal */}
             <div className="space-y-1">
-              <span className="mb-2 block px-4 font-bold text-[10px] text-slate-400 uppercase tracking-wider">
+              <span className="mb-2 block px-4 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                 Principal
               </span>
               <Button
@@ -145,7 +146,7 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
 
             {/* Grupo: Anúncios */}
             <div className="space-y-1">
-              <span className="mb-2 block px-4 font-bold text-[10px] text-slate-400 uppercase tracking-wider">
+              <span className="mb-2 block px-4 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                 Meus Anúncios
               </span>
               <Button
@@ -193,8 +194,8 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
 
             {/* Grupo: Admin */}
             {isAdmin && (
-              <div className="space-y-1 border-slate-100 border-t pt-4">
-                <span className="mb-2 block px-4 font-bold text-[10px] text-slate-400 uppercase tracking-wider">
+              <div className="space-y-1 border-t border-slate-100 pt-4">
+                <span className="mb-2 block px-4 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                   Painel Admin
                 </span>
                 <Button
@@ -223,16 +224,29 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
                   <Building2 className="size-5" />
                   <span>Todos os Imóveis</span>
                 </Button>
+                <Button
+                  className={cn(
+                    baseClasses,
+                    pathname.startsWith('/dashboard/reivindicacoes')
+                      ? activeClasses
+                      : inactiveClasses
+                  )}
+                  onClick={() => goToPath('/dashboard/reivindicacoes')}
+                  variant="ghost"
+                >
+                  <ShieldCheck className="size-5" />
+                  <span>Reivindicações</span>
+                </Button>
               </div>
             )}
           </nav>
 
-          <footer className="mt-auto border-slate-100 border-t pt-6 dark:border-slate-800/60">
+          <footer className="mt-auto border-t border-slate-100 pt-6 dark:border-slate-800/60">
             <div className="rounded-2xl border border-slate-200/50 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
-              <p className="mb-1 text-center font-black text-slate-400 text-xs uppercase tracking-widest dark:text-slate-500">
+              <p className="mb-1 text-center text-xs font-black tracking-widest text-slate-400 uppercase dark:text-slate-500">
                 Versão do Sistema
               </p>
-              <p className="text-center font-bold text-slate-900 text-sm dark:text-slate-100">
+              <p className="text-center text-sm font-bold text-slate-900 dark:text-slate-100">
                 v1.26.2
               </p>
             </div>
