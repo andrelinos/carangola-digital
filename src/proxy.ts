@@ -9,6 +9,7 @@ const protectedRoutes = [
   '/perfil',
   '/minha-conta',
   '/reivindicar-empresa',
+  '/criar',
 ]
 
 const authRoute = '/acesso'

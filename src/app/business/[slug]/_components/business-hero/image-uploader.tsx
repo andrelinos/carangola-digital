@@ -4,11 +4,12 @@ import clsx from 'clsx'
 import { Camera, Check, Crop as CropIcon, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
-import ReactCrop, {
+import {
   type Crop,
   centerCrop,
   makeAspectCrop,
   type PixelCrop,
+  ReactCrop,
 } from 'react-image-crop'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'

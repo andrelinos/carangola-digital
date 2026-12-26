@@ -15,14 +15,26 @@
  * Ref: https://docs.asaas.com/docs/sobre-os-webhooks
  */
 
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import type { AsaasWebhookPayload } from '@/_types/asaas'
 import { handleAsaasWebhook } from '@/app/server/asaas/handle-payment'
 
+function isTokenValid(received: string | null, expected: string): boolean {
+  if (!received) return false
+  const receivedBuf = Buffer.from(received)
+  const expectedBuf = Buffer.from(expected)
+
+  if (receivedBuf.length !== expectedBuf.length) {
+    timingSafeEqual(expectedBuf, expectedBuf)
+    return false
+  }
+
+  return timingSafeEqual(receivedBuf, expectedBuf)
+}
+
 export async function POST(request: Request) {
-  console.log('webhook recebido')
-  console.log(request)
-  // ── 1. Validação do token de segurança ─────────────────────────────────────
+  // ── 1. Validação do token de segurança (timing-safe) ───────────────────────
   const receivedToken = request.headers.get('asaas-access-token')
   const expectedToken = process.env.ASAAS_WEBHOOK_TOKEN
 
@@ -32,8 +44,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true }, { status: 200 })
   }
 
-  if (receivedToken !== expectedToken) {
-    console.warn('[Asaas Webhook] Token inválido recebido:', receivedToken)
+  if (!isTokenValid(receivedToken, expectedToken)) {
+    console.warn('[Asaas Webhook] Tentativa com token de webhook inválido.')
     return NextResponse.json(
       { error: 'Token de webhook inválido' },
       { status: 401 }

@@ -14,11 +14,12 @@ import {
   useRef,
   useState,
 } from 'react'
-import ReactCrop, {
+import {
   type Crop,
   centerCrop,
   makeAspectCrop,
   type PixelCrop,
+  ReactCrop,
 } from 'react-image-crop'
 import { toast } from 'sonner'
 import type { PropertyProps } from '@/_types/property'
@@ -178,7 +179,7 @@ function ImageUploader({
       <div className="">
         {imgSrc ? (
           <div className={clsx('flex flex-col items-center gap-4', className)}>
-            <p className="font-medium text-sm text-zinc-700">
+            <p className="text-sm font-medium text-zinc-700">
               Recorte a imagem
             </p>
             <ReactCrop
@@ -203,7 +204,7 @@ function ImageUploader({
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={() => fileInputRef.current?.click()}
             className={clsx(
-              'relative flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-zinc-300 border-dashed bg-zinc-50 text-zinc-500 transition-colors hover:border-blue-400 hover:bg-blue-50',
+              'relative flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 text-zinc-500 transition-colors hover:border-blue-400 hover:bg-blue-50',
               className,
               isCompressing && 'cursor-not-allowed opacity-60' // <-- Feedback visual
             )}
@@ -360,7 +361,7 @@ export function EditPropertyGallery({
         classname="w-full z-50 max-w-4xl overflow-y-auto max-h-screen bg-white dark:bg-accent px-6 py-16 md:px-8"
       >
         <div className="flex w-full flex-col gap-6">
-          <p className="font-medium text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm font-medium">
             {imagesLength < 1 ? 'Ainda sem imagens' : 'Imagens Atuais'}
           </p>
           {currentImages?.length === 0 && newImages?.length === 0 && (
@@ -412,11 +413,11 @@ export function EditPropertyGallery({
               <div className="pointer-none: relative flex w-full cursor-not-allowed flex-col items-center justify-center rounded-lg border-2 border-zinc-300 border-dashed bg-zinc-50 text-zinc-500 transition-colors hover:border-blue-400 hover:bg-blue-50">
                 <div className="relative z-10 flex flex-col items-center p-4 text-center">
                   <Camera size={32} />
-                  <p className="mt-2 font-semibold text-md">
+                  <p className="text-md mt-2 font-semibold">
                     Limite: {`${imagesLength} / ${planConfig.imagesGallery}`}
                   </p>
 
-                  <p className="text-rose-400 text-xs">Limite alcançado</p>
+                  <p className="text-xs text-rose-400">Limite alcançado</p>
                 </div>
               </div>
             ) : (

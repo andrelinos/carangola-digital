@@ -65,7 +65,7 @@ function toAsaasCycle(months: number): AsaasSubscriptionCycle {
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions)
 
-  if (!session?.user) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
   }
 
@@ -79,8 +79,8 @@ export async function POST(req: NextRequest) {
 
   const {
     planType,
-    userId,
-    userEmail,
+    userId: bodyUserId,
+    userEmail: bodyUserEmail,
     userName,
     postalCode,
     address,
@@ -91,11 +91,16 @@ export async function POST(req: NextRequest) {
     phone,
   } = body
 
-  console.log(JSON.stringify(body, null, 2))
+  // Prevent IDOR: reject attempts to initiate checkout for another user
+  if (bodyUserId && bodyUserId !== session.user.id) {
+    return NextResponse.json({ error: 'Acesso negado' }, { status: 403 })
+  }
+
+  const userId = session.user.id
+  const userEmail = session.user.email || bodyUserEmail
 
   if (
     !planType ||
-    !userId ||
     !userEmail ||
     !postalCode ||
     !address ||

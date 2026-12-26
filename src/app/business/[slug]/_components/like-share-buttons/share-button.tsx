@@ -63,10 +63,10 @@ export function ShareButton() {
           </button>
 
           <div className="mb-8">
-            <h2 className="font-bold text-2xl text-slate-900 tracking-tight dark:text-white">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               Compartilhar Perfil
             </h2>
-            <p className="mt-1 font-medium text-slate-500 text-sm leading-relaxed">
+            <p className="mt-1 text-sm leading-relaxed font-medium text-slate-500">
               Espalhe a novidade! Escolha como deseja compartilhar este negócio.
             </p>
           </div>
@@ -77,7 +77,7 @@ export function ShareButton() {
               className="transition-transform hover:scale-110 active:scale-95"
               onClick={handleShareClick}
             >
-              <FacebookIcon size={64} round />
+              <FacebookIcon size={64} className="rounded-full" />
             </FacebookShareButton>
 
             <WhatsappShareButton
@@ -85,7 +85,7 @@ export function ShareButton() {
               className="transition-transform hover:scale-110 active:scale-95"
               onClick={handleShareClick}
             >
-              <WhatsappIcon size={64} round />
+              <WhatsappIcon size={64} className="rounded-full" />
             </WhatsappShareButton>
 
             <button
@@ -112,19 +112,19 @@ export function ShareButton() {
           <div className="space-y-3">
             <label
               htmlFor="link-direto"
-              className="px-1 font-black text-[10px] text-slate-400 uppercase tracking-[0.2em]"
+              className="px-1 text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase"
             >
               Link Direto
             </label>
             <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 dark:bg-slate-800/50 dark:ring-slate-800">
-              <span className="flex-1 truncate font-bold text-slate-600 text-xs dark:text-slate-400">
+              <span className="flex-1 truncate text-xs font-bold text-slate-600 dark:text-slate-400">
                 {shareUrl}
               </span>
               <button
                 id="link-direto"
                 type="button"
                 onClick={handleCopy}
-                className="whitespace-nowrap font-black text-[11px] text-blue-600 uppercase tracking-tighter hover:text-blue-700 dark:text-blue-400"
+                className="text-[11px] font-black tracking-tighter whitespace-nowrap text-blue-600 uppercase hover:text-blue-700 dark:text-blue-400"
               >
                 {isCopied ? 'Copiado!' : 'Copiar Link'}
               </button>
