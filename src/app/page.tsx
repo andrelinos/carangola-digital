@@ -4,12 +4,15 @@ import { getFeaturedProfiles } from '@/actions/business/get-featured-profiles'
 import { getLatestPublicProperties } from '@/actions/properties/get-latest-public-properties'
 import { WebsiteJsonLd } from '@/components/seo/website-json-ld'
 import { trackServerEvent } from '@/lib/mixpanel'
+import { getSchedulingPlansConfig } from '@/lib/scheduling/plans-store'
 import { BusinessCTA } from './_components/business-cta'
 import { CommunityFeatures } from './_components/community-features'
 import { HomeHero } from './_components/home-hero'
+import { PlatformBenefits } from './_components/platform-benefits'
 import { PopularCategories } from './_components/popular-categories'
 import { PropertiesCTA } from './_components/properties-cta'
 import { RecentListings } from './_components/recent-listings'
+import { SchedulingSpotlight } from './_components/scheduling-spotlight'
 import { ServicesCTA } from './_components/services-cta'
 
 export const metadata: Metadata = {
@@ -29,9 +32,10 @@ export default async function Home() {
     page: 'home_portal',
   })
 
-  const [featuredProfiles, properties] = await Promise.all([
+  const [featuredProfiles, properties, schedulingPlans] = await Promise.all([
     getFeaturedProfiles(),
     getLatestPublicProperties(),
+    getSchedulingPlansConfig(),
   ])
 
   return (
@@ -42,12 +46,16 @@ export default async function Home() {
 
         <PopularCategories />
 
+        <PlatformBenefits />
+
         <RecentListings
           profiles={featuredProfiles || []}
           properties={properties || []}
         />
 
         <ServicesCTA />
+
+        <SchedulingSpotlight plansMap={schedulingPlans} />
 
         <CommunityFeatures />
 
