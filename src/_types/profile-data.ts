@@ -1,3 +1,4 @@
+import type { SchedulingPlanSubscription } from '@/_types/scheduling'
 import type { PlanTypeProps } from '@/configs/plans-business'
 
 export type WeekDayProps =
@@ -126,6 +127,8 @@ export type ProfileDataProps = {
   businessDescription: string
   businessAddresses: BusinessAddressProps[]
   businessPhones: BusinessPhoneProps[]
+  schedulingEnabled?: boolean
+  schedulingPlan?: SchedulingPlanSubscription
   updatedAt: number
 }
 

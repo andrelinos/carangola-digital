@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           '/reivindicar-empresa',
           '/404',
           '/achados-e-perdidos',
+          '/agendar/*/gerenciar/',
         ],
       },
     ],

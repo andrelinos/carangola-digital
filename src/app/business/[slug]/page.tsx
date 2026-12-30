@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 import { ShieldCheck } from 'iconoir-react'
-import { Sparkles } from 'lucide-react'
+import { CalendarClock, Sparkles } from 'lucide-react'
 import { getServerSession } from 'next-auth/next'
 import { verifyAdmin } from '@/app/server/verify-admin.server'
 import { FooterProfile } from '@/components/commons/footer-profile'
@@ -205,6 +205,31 @@ export default async function BusinessId({ params }: Props) {
 
             {/* Sidebar Column (30%) */}
             <div className="space-y-8">
+              {profileData.schedulingEnabled && (
+                <div className="border-primary/30 bg-primary/5 rounded-2xl border p-6">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-primary/15 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+                      <CalendarClock className="size-5" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-foreground font-bold">
+                        Agendamento Online
+                      </h3>
+                      <p className="text-muted-foreground mt-1 text-xs">
+                        Escolha o serviço, profissional e horário disponível
+                        direto pelo site.
+                      </p>
+                      <Link
+                        href={`/agendar/${profileData.slug}`}
+                        className="bg-primary text-primary-foreground hover:bg-primary/90 mt-4 inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors"
+                      >
+                        Agendar Horário
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <ContainerOpeningHours
                 profileData={profileData}
                 isOwner={isOwner}

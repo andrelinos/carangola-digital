@@ -3,12 +3,14 @@
 import {
   Briefcase,
   Building2,
+  CalendarClock,
   CreditCard,
   Home,
   LayoutDashboard,
   PanelLeft,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
   StoreIcon,
   UserCircle,
 } from 'lucide-react'
@@ -190,6 +192,20 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
                 <Briefcase className="size-5" />
                 <span>Meus Serviços</span>
               </Button>
+
+              <Button
+                className={cn(
+                  baseClasses,
+                  pathname === '/dashboard/agendamento'
+                    ? activeClasses
+                    : inactiveClasses
+                )}
+                onClick={() => goToPath('/dashboard/agendamento')}
+                variant="ghost"
+              >
+                <CalendarClock className="size-5" />
+                <span>Agendamento</span>
+              </Button>
             </div>
 
             {/* Grupo: Admin */}
@@ -236,6 +252,21 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
                 >
                   <ShieldCheck className="size-5" />
                   <span>Reivindicações</span>
+                </Button>
+                <Button
+                  className={cn(
+                    baseClasses,
+                    pathname.startsWith('/dashboard/agendamento/planos-admin')
+                      ? activeClasses
+                      : inactiveClasses
+                  )}
+                  onClick={() =>
+                    goToPath('/dashboard/agendamento/planos-admin')
+                  }
+                  variant="ghost"
+                >
+                  <SlidersHorizontal className="size-5" />
+                  <span>Planos Agendamento</span>
                 </Button>
               </div>
             )}

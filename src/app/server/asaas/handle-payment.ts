@@ -30,6 +30,10 @@ import {
 } from '@/configs/plans-business'
 import { createAsaasSubscription, deleteAsaasSubscription } from '@/lib/asaas'
 import { db } from '@/lib/firebase'
+import {
+  handleSchedulingAsaasEvent,
+  isSchedulingExternalReference,
+} from './handle-scheduling-payment'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -567,6 +571,13 @@ export async function handleAsaasWebhook(
   console.info(`[Asaas Webhook] Evento: ${event}`)
 
   try {
+    // Route standalone scheduling subscription events without affecting guide plans.
+    const externalRef =
+      payment?.externalReference ?? subscription?.externalReference
+    if (isSchedulingExternalReference(externalRef)) {
+      return await handleSchedulingAsaasEvent(payload)
+    }
+
     // ── Eventos de Pagamento ───────────────────────────────────────
     if (
       event === 'PAYMENT_CONFIRMED' ||
