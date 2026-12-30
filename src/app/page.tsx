@@ -6,6 +6,7 @@ import { WebsiteJsonLd } from '@/components/seo/website-json-ld'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { getSchedulingPlansConfig } from '@/lib/scheduling/plans-store'
 import { BusinessCTA } from './_components/business-cta'
+import { BusinessPlansSpotlight } from './_components/business-plans-spotlight'
 import { CommunityFeatures } from './_components/community-features'
 import { HomeHero } from './_components/home-hero'
 import { PlatformBenefits } from './_components/platform-benefits'
@@ -54,6 +55,8 @@ export default async function Home() {
         />
 
         <ServicesCTA />
+
+        <BusinessPlansSpotlight />
 
         <SchedulingSpotlight plansMap={schedulingPlans} />
 
