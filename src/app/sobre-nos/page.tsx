@@ -1,4 +1,14 @@
+import type { Metadata } from 'next'
 import { Link } from '@/components/ui/link'
+
+export const metadata: Metadata = {
+  title: 'Sobre Nós',
+  description:
+    'Conheça o Carangola Digital, o guia comercial de Carangola/MG criado para conectar empresas, prestadores de serviços e imóveis à comunidade local.',
+  alternates: {
+    canonical: '/sobre-nos',
+  },
+}
 
 export default function AboutUs() {
   return (

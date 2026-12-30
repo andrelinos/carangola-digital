@@ -7,8 +7,9 @@ import { trackServerEvent } from '@/lib/mixpanel'
 import { CreateLinkForm } from './create-link-form'
 
 export const metadata: Metadata = {
-  title: 'Carangola Digital - Anunciar',
+  title: 'Anunciar',
   description: 'Anuncie seu negócio no Carangola Digital',
+  robots: { index: false, follow: false },
 }
 
 export default async function CreatePage() {

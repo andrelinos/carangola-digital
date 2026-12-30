@@ -10,68 +10,102 @@ import { getAllPropertiesData } from './server/get-all-properties-data'
 
 export const dynamic = 'force-dynamic'
 
+const SITE_URL = 'https://carangoladigital.com.br'
+
+const HIGH_PRIORITY_PATHS = new Set(['', '/business', '/imoveis', '/servicos'])
+
+function toSafeDate(value: unknown, fallback: Date): Date {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return new Date(value)
+  }
+
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'toDate' in value &&
+    typeof (value as { toDate: unknown }).toDate === 'function'
+  ) {
+    const parsed = (value as { toDate: () => Date }).toDate()
+    if (parsed instanceof Date && !Number.isNaN(parsed.getTime())) {
+      return parsed
+    }
+  }
+
+  return fallback
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = 'https://carangoladigital.com.br'
-  const lastModified = new Date().toISOString()
+  const now = new Date()
 
-  const profiles = await getAllProfileData()
-  const properties = await getAllPropertiesData()
+  const [profiles, properties, servicesSnap] = await Promise.all([
+    getAllProfileData(),
+    getAllPropertiesData(),
+    db
+      .collection('service-listings')
+      .where('isActive', '==', true)
+      .select('slug', 'updatedAt', 'createdAt')
+      .get(),
+  ])
 
-  const servicesSnap = await db
-    .collection('service-listings')
-    .where('isActive', '==', true)
-    .select('slug')
-    .get()
+  const allowedProfiles =
+    profiles?.filter(
+      profile =>
+        Boolean(profile.slug) && !forbiddenProfiles.includes(profile.slug)
+    ) ?? []
 
-  const serviceSlugs = servicesSnap.docs
-    .map(doc => doc.data().slug as string)
-    .filter(Boolean)
-
-  const allowedProfiles = profiles?.filter(profile => {
-    const profileIdNormalized = profile.slug
-    return !forbiddenProfiles.includes(profileIdNormalized)
-  })
-
-  const dynamicProfilesEntries: MetadataRoute.Sitemap[number][] =
-    allowedProfiles?.map(profile => ({
-      url: `${siteUrl}/business/${profile.slug}`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 1,
-    })) || []
-
-  const allowedProperties = properties?.filter(property => {
-    return !forbiddenProperties.includes(property.slug)
-  })
-
-  const dynamicPropertiesEntries: MetadataRoute.Sitemap[number][] =
-    allowedProperties?.map(property => ({
-      url: `${siteUrl}/imoveis/${property.slug}`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 1,
-    })) || []
-
-  const allowedPaths = pathsSitemap.filter(path => {
-    return !forbiddenPaths.includes(path)
-  })
-
-  const staticEntries: MetadataRoute.Sitemap[number][] = allowedPaths.map(
-    path => ({
-      url: `${siteUrl}${path}`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 1,
+  const dynamicProfilesEntries: MetadataRoute.Sitemap = allowedProfiles.map(
+    profile => ({
+      url: `${SITE_URL}/business/${encodeURIComponent(profile.slug)}`,
+      lastModified: toSafeDate(profile.updatedAt ?? profile.createdAt, now),
+      changeFrequency: 'weekly',
+      priority: 0.8,
     })
   )
 
-  const dynamicServicesEntries: MetadataRoute.Sitemap[number][] =
-    serviceSlugs.map(slug => ({
-      url: `${siteUrl}/servicos/${slug}`,
-      lastModified,
-      changeFrequency: 'weekly' as const,
+  const allowedProperties =
+    properties?.filter(
+      property =>
+        Boolean(property.slug) && !forbiddenProperties.includes(property.slug)
+    ) ?? []
+
+  const dynamicPropertiesEntries: MetadataRoute.Sitemap = allowedProperties.map(
+    property => ({
+      url: `${SITE_URL}/imoveis/${encodeURIComponent(property.slug)}`,
+      lastModified: toSafeDate(property.updatedAt ?? property.createdAt, now),
+      changeFrequency: 'weekly',
       priority: 0.8,
-    }))
+    })
+  )
+
+  const dynamicServicesEntries: MetadataRoute.Sitemap = servicesSnap.docs
+    .map(doc => {
+      const data = doc.data() as {
+        slug?: string
+        updatedAt?: unknown
+        createdAt?: unknown
+      }
+
+      if (!data.slug) return null
+
+      return {
+        url: `${SITE_URL}/servicos/${encodeURIComponent(data.slug)}`,
+        lastModified: toSafeDate(data.updatedAt ?? data.createdAt, now),
+        changeFrequency: 'weekly' as const,
+        priority: 0.8,
+      }
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+
+  const allowedPaths = pathsSitemap.filter(
+    path => !forbiddenPaths.includes(path)
+  )
+
+  const staticEntries: MetadataRoute.Sitemap = allowedPaths.map(path => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency: HIGH_PRIORITY_PATHS.has(path) ? 'daily' : 'monthly',
+    priority: path === '' ? 1 : HIGH_PRIORITY_PATHS.has(path) ? 0.9 : 0.6,
+  }))
 
   return [
     ...staticEntries,

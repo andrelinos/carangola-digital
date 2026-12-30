@@ -1,3 +1,14 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Termos de Uso',
+  description:
+    'Leia os Termos de Uso da plataforma Carangola Digital para usuários, anunciantes e estabelecimentos cadastrados.',
+  alternates: {
+    canonical: '/termos-de-uso',
+  },
+}
+
 export default function TermsOfServicePage() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-12">
@@ -16,7 +27,7 @@ export default function TermsOfServicePage() {
         Ao usar o Carangola Digital, você confirma que leu, entendeu e aceitou
         estes Termos de Uso e nossa{' '}
         <a
-          href="/policita-de-privacidade"
+          href="/politica-de-privacidade"
           className="text-blue-500 hover:underline"
         >
           Política de Privacidade

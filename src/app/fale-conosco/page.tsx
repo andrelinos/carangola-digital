@@ -1,4 +1,14 @@
+import type { Metadata } from 'next'
 import { EmailDev } from '@/assets/email-dev'
+
+export const metadata: Metadata = {
+  title: 'Fale Conosco',
+  description:
+    'Entre em contato com a equipe do Carangola Digital para dúvidas, suporte, sugestões ou parcerias comerciais em Carangola/MG.',
+  alternates: {
+    canonical: '/fale-conosco',
+  },
+}
 
 export default function ContactPage() {
   return (

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { getServerSession } from 'next-auth/next'
 import { increasePropertyVisits } from '@/actions/properties/increase-property-visits'
 import { getPropertyData } from '@/app/server/get-property-data'
@@ -34,17 +34,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!propertyData) {
     return {
-      title: 'Carangola Digital | Imóvel não encontrado',
+      title: 'Imóvel não encontrado',
       description:
         'Encontre os melhores imóveis em Carangola no portal Carangola Digital.',
+      robots: { index: false, follow: false },
     }
   }
 
-  const title = `${propertyData.title} | Carangola Digital`
+  const title = propertyData.title
+  const fullTitle = `${propertyData.title} | Carangola Digital`
   const description =
     propertyData.description ||
     `Confira este imóvel em Carangola: ${propertyData.title}. Veja preços, fotos e detalhes no Carangola Digital.`
-  const url = `https://carangoladigital.com.br/imoveis/${slug}`
+  const url = `https://carangoladigital.com.br/imoveis/${encodeURIComponent(slug)}`
+  const imageUrl =
+    propertyData?.images?.[0]?.url ||
+    propertyData?.thumbnail ||
+    'https://carangoladigital.com.br/images/og-image.png'
 
   return {
     title,
@@ -55,14 +61,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: url,
     },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url,
+      siteName: 'Carangola Digital',
+      locale: 'pt_BR',
       images: [
         {
-          url:
-            propertyData?.images?.[0]?.url ||
-            'https://carangoladigital.com.br/images/og-image.png',
+          url: imageUrl,
           width: 1200,
           height: 630,
           alt: propertyData.title,
@@ -72,9 +78,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: fullTitle,
       description,
-      images: [propertyData?.images?.[0]?.url || ''],
+      images: [imageUrl],
     },
   }
 }
@@ -92,14 +98,7 @@ export default async function PropertyDetailPage({
   const propertyData = await getPropertyData(slug)
 
   if (!propertyData) {
-    return (
-      <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <h1 className="text-2xl font-bold">Imóvel não encontrado</h1>
-        <Link href="/imoveis" className="text-accent-purple">
-          Voltar para a página inicial
-        </Link>
-      </div>
-    )
+    notFound()
   }
 
   const isOwner = propertyData?.ownerId === user?.id

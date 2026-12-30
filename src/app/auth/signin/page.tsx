@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { Suspense } from 'react'
@@ -6,6 +7,11 @@ import { Loading } from '@/components/commons/loading'
 import { authOptions } from '@/lib/auth'
 
 import { ButtonProvider } from './components/button-provider'
+
+export const metadata: Metadata = {
+  title: 'Entrar',
+  robots: { index: false, follow: false },
+}
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   OAuthAccountNotLinked:

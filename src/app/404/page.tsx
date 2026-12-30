@@ -1,5 +1,11 @@
 import { Compass } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Página não encontrada',
+  robots: { index: false, follow: false },
+}
 
 export default function NotFound() {
   return (

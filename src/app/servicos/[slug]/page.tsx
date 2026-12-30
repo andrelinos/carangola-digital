@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -10,6 +11,7 @@ import {
   Eye,
 } from 'lucide-react'
 import { getServiceBySlug } from '@/actions/services/get-service-by-slug'
+import ServiceJsonLd from '@/components/seo/service-json-ld'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -24,14 +26,49 @@ export async function generateMetadata({
   const service = await getServiceBySlug(slug, false)
 
   if (!service) {
-    return { title: 'Serviço não encontrado | Carangola Digital' }
+    return {
+      title: 'Serviço não encontrado',
+      robots: { index: false, follow: false },
+    }
   }
 
+  const title = `${service.title} - Serviços em Carangola`
+  const fullTitle = `${title} | Carangola Digital`
+  const description = service.description.slice(0, 160)
+  const url = `https://carangoladigital.com.br/servicos/${encodeURIComponent(slug)}`
+  const imageUrl =
+    service.thumbnailUrl ||
+    service.images?.[0]?.url ||
+    'https://carangoladigital.com.br/images/og-image.png'
+
   return {
-    title: `${service.title} | Serviços em Carangola`,
-    description: service.description.slice(0, 160),
+    title,
+    description,
+    keywords: [service.category, ...(service.tags ?? []), 'Carangola', 'Serviços'],
     alternates: {
-      canonical: `https://carangoladigital.com.br/servicos/${slug}`,
+      canonical: url,
+    },
+    openGraph: {
+      title: fullTitle,
+      description,
+      url,
+      siteName: 'Carangola Digital',
+      locale: 'pt_BR',
+      type: 'website',
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: service.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      images: [imageUrl],
     },
   }
 }
@@ -63,6 +100,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
   return (
     <div className="min-h-screen bg-background">
+      <ServiceJsonLd data={service} />
       <div className="container mx-auto max-w-4xl px-4 py-8">
         {/* Back */}
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-6">
@@ -76,12 +114,15 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           {/* Main content */}
           <div className="flex flex-col gap-6 lg:col-span-2">
             {/* Cover image */}
-            <div className="aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted/40">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted/40">
               {coverImage ? (
-                <img
+                <Image
                   src={coverImage}
                   alt={service.title}
-                  className="h-full w-full object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
@@ -96,12 +137,14 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
                 {service.images.slice(0, 4).map((img, i) => (
                   <div
                     key={img.path}
-                    className="aspect-square overflow-hidden rounded-lg border border-border bg-muted/30"
+                    className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted/30"
                   >
-                    <img
+                    <Image
                       src={img.url}
                       alt={`${service.title} - foto ${i + 1}`}
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="(max-width: 1024px) 25vw, 150px"
+                      className="object-cover"
                     />
                   </div>
                 ))}

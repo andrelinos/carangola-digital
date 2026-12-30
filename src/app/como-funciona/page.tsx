@@ -1,6 +1,14 @@
-// Você pode criar um componente em /app/(site)/como-funciona/page.tsx
-
 import { Building, Home, Search, UserCheck } from 'lucide-react'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Como Funciona',
+  description:
+    'Veja como encontrar empresas, serviços e imóveis em Carangola/MG ou cadastrar seu negócio gratuitamente no Carangola Digital.',
+  alternates: {
+    canonical: '/como-funciona',
+  },
+}
 
 export default function ComoFuncionaPage() {
   return (

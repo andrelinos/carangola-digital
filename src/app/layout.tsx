@@ -22,11 +22,15 @@ const quicksand = Quicksand({
 export const metadata: Metadata = {
   metadataBase: new URL('https://carangoladigital.com.br'),
 
-  title: 'Carangola Digital | Guia Comercial e Imóveis',
+  title: {
+    default: 'Carangola Digital | Guia Comercial, Serviços e Imóveis',
+    template: '%s | Carangola Digital',
+  },
   description:
-    'Encontre lojas, serviços, imóveis para aluguel e venda em Carangola. O Carangola Digital é o guia comercial completo da cidade. Cadastre seu negócio!',
+    'Encontre lojas, prestadores de serviços, imóveis para aluguel e venda em Carangola/MG. O Carangola Digital é o guia comercial completo da cidade.',
   keywords: [
     'Carangola',
+    'Carangola MG',
     'Carangola Digital',
     'Guia Comercial',
     'Negócios Locais',
@@ -41,23 +45,39 @@ export const metadata: Metadata = {
   ],
 
   openGraph: {
-    title: 'Carangola Digital | Guia Comercial e Imóveis',
-    description: 'Encontre lojas, serviços e imóveis em Carangola.',
-    url: 'https://carangoladigital.com.br/',
+    title: 'Carangola Digital | Guia Comercial, Serviços e Imóveis',
+    description: 'Encontre lojas, serviços e imóveis em Carangola/MG.',
+    url: 'https://carangoladigital.com.br',
     siteName: 'Carangola Digital',
     images: [
       {
-        url: 'https://carangoladigital.com.br/images/og-image.png',
+        url: '/images/og-image.png',
         width: 1200,
         height: 630,
+        alt: 'Carangola Digital - Guia Comercial, Serviços e Imóveis em Carangola/MG',
       },
     ],
-    locale: 'pt-BR',
+    locale: 'pt_BR',
     type: 'website',
   },
 
-  alternates: {
-    canonical: '/',
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Carangola Digital | Guia Comercial, Serviços e Imóveis',
+    description: 'Encontre lojas, serviços e imóveis em Carangola/MG.',
+    images: ['/images/og-image.png'],
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 }
 
@@ -67,7 +87,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <body
         className={cn(
           'bg-background text-foreground antialiased',

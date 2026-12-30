@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { increaseBusinessVisits } from '@/actions/business/increase-business-visits'
 import { getProfileData, getUsersData } from '@/app/server/get-profile-data'
 import { BusinessAddresses } from './_components/business-addresses'
@@ -16,15 +17,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!profileData) {
     return {
-      title: 'Carangola Digital | Perfil não encontrado',
+      title: 'Perfil não encontrado',
+      robots: { index: false, follow: false },
     }
   }
 
-  const title = `${profileData.name} | Carangola Digital`
+  const title = profileData.name
+  const fullTitle = `${profileData.name} | Carangola Digital`
   const description =
     profileData.businessDescription ||
     `Veja informações de ${profileData.name}, contatos, endereço e horários de funcionamento em Carangola/MG.`
-  const url = `https://carangoladigital.com.br/business/${slug}`
+  const url = `https://carangoladigital.com.br/business/${encodeURIComponent(slug)}`
+  const imageUrl =
+    profileData.coverImageUrl ||
+    profileData.logoImageUrl ||
+    'https://carangoladigital.com.br/images/og-image.png'
 
   return {
     title,
@@ -34,29 +41,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: url,
     },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url,
       siteName: 'Carangola Digital',
       images: [
         {
-          url:
-            profileData.coverImageUrl ||
-            profileData.logoImageUrl ||
-            'https://carangoladigital.com.br/images/og-image.png',
+          url: imageUrl,
           width: 1200,
           height: 630,
           alt: profileData.name,
         },
       ],
-      locale: 'pt-BR',
+      locale: 'pt_BR',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: fullTitle,
       description,
-      images: [profileData.coverImageUrl || profileData.logoImageUrl || ''],
+      images: [imageUrl],
     },
   }
 }
@@ -107,14 +111,7 @@ export default async function BusinessId({ params }: Props) {
   const canViewStats = canEdit
 
   if (!profileData) {
-    return (
-      <div className="flex h-screen flex-col items-center justify-center gap-4">
-        <h1 className="text-2xl font-bold">Perfil não encontrado</h1>
-        <Link href="/business" className="text-accent-purple">
-          Voltar para a página inicial
-        </Link>
-      </div>
-    )
+    notFound()
   }
 
   const isFavorite = userData?.favorites?.some(fav => fav === slug) || false

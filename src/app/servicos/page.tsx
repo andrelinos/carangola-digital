@@ -5,11 +5,35 @@ import { searchServices } from '@/actions/services/search-services'
 import { ServicesSearchClient } from './_components/services-search-client'
 
 export const metadata: Metadata = {
-  title: 'Serviços em Carangola | Carangola Digital',
+  title: 'Serviços em Carangola/MG',
   description:
     'Encontre prestadores de serviços em Carangola/MG: diaristas, pedreiros, eletricistas, pintores, aulas particulares e muito mais. Contrate diretamente pelo WhatsApp.',
+  openGraph: {
+    title: 'Serviços em Carangola/MG | Carangola Digital',
+    description:
+      'Encontre prestadores de serviços locais em Carangola/MG e contrate diretamente pelo WhatsApp.',
+    url: '/servicos',
+    siteName: 'Carangola Digital',
+    locale: 'pt_BR',
+    type: 'website',
+    images: [
+      {
+        url: '/images/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Serviços em Carangola/MG - Carangola Digital',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Serviços em Carangola/MG | Carangola Digital',
+    description:
+      'Encontre prestadores de serviços locais em Carangola/MG e contrate diretamente pelo WhatsApp.',
+    images: ['/images/og-image.png'],
+  },
   alternates: {
-    canonical: 'https://carangoladigital.com.br/servicos',
+    canonical: '/servicos',
   },
 }
 

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth/next'
 import { Suspense } from 'react'
@@ -6,6 +7,11 @@ import { Loading } from '@/components/commons/loading'
 import { authOptions } from '@/lib/auth'
 
 import SignIn from '../auth/signin/page'
+
+export const metadata: Metadata = {
+  title: 'Acesso',
+  robots: { index: false, follow: false },
+}
 
 export default async function Login() {
   const session = await getServerSession(authOptions)

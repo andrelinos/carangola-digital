@@ -1,4 +1,5 @@
 import { ArrowLeft, ShieldCheck, Store, UserCheck } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth/next'
@@ -6,6 +7,11 @@ import { getServerSession } from 'next-auth/next'
 import { getProfileData } from '@/app/server/get-profile-data'
 import { authOptions } from '@/lib/auth'
 import ClaimButton from './_components/claim-button'
+
+export const metadata: Metadata = {
+  title: 'Reivindicar Empresa',
+  robots: { index: false, follow: false },
+}
 
 interface PageSearchParams {
   slug?: string

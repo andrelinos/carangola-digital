@@ -1,4 +1,10 @@
+import type { Metadata } from 'next'
 import CompraClient from './client-page'
+
+export const metadata: Metadata = {
+  title: 'Status da Assinatura',
+  robots: { index: false, follow: false },
+}
 
 export default async function CompraPage({
   searchParams,

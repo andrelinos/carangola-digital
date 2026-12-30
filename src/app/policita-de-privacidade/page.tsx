@@ -1,3 +1,13 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Política de Privacidade',
+  alternates: {
+    canonical: '/politica-de-privacidade',
+  },
+  robots: { index: false, follow: true },
+}
+
 export default function PrivacyPolicyPage() {
   return (
     <section className="mx-auto max-w-4xl px-4 py-12">

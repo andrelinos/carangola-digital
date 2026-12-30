@@ -12,44 +12,45 @@ import { trackServerEvent } from '@/lib/mixpanel'
 import { BusinessSearchClient } from './_components/business-search-client'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://carangoladigital.com.br'),
-
-  title: 'Carangola Digital | Guia Comercial e Imóveis',
+  title: 'Empresas e Comércio em Carangola/MG',
   description:
-    'Encontre lojas, serviços, imóveis para aluguel e venda em Carangola. O Carangola Digital é o guia comercial completo da cidade. Cadastre seu negócio!',
+    'Encontre lojas, restaurantes, clínicas, oficinas e comércios locais em Carangola/MG com telefones, WhatsApp, endereços e horários de funcionamento.',
   keywords: [
-    'Carangola',
-    'Carangola Digital',
-    'Guia Comercial',
-    'Negócios Locais',
-    'Imóveis',
-    'Lojas',
-    'Serviços',
-    'Empresas',
-    'Aluguel de Imóveis',
-    'Venda de Imóveis',
-    'Comércio Local',
-    'Diretório de Empresas',
+    'Empresas em Carangola',
+    'Comércio Local Carangola',
+    'Guia Comercial Carangola',
+    'Lojas em Carangola MG',
+    'Diretório de Empresas Carangola',
   ],
 
   openGraph: {
-    title: 'Carangola Digital | Guia Comercial e Imóveis',
-    description: 'Encontre lojas, serviços e imóveis em Carangola.',
-    url: 'https://carangoladigital.com.br/',
+    title: 'Empresas e Comércio em Carangola/MG | Carangola Digital',
+    description:
+      'Encontre lojas, serviços e empresas locais em Carangola/MG com contatos e horários.',
+    url: '/business',
     siteName: 'Carangola Digital',
     images: [
       {
-        url: 'https://carangoladigital.com.br/images/og-image.png',
+        url: '/images/og-image.png',
         width: 1200,
         height: 630,
+        alt: 'Empresas e Comércio em Carangola/MG - Carangola Digital',
       },
     ],
-    locale: 'pt-BR',
+    locale: 'pt_BR',
     type: 'website',
   },
 
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Empresas e Comércio em Carangola/MG | Carangola Digital',
+    description:
+      'Encontre lojas, serviços e empresas locais em Carangola/MG com contatos e horários.',
+    images: ['/images/og-image.png'],
+  },
+
   alternates: {
-    canonical: '/',
+    canonical: '/business',
   },
 }
 

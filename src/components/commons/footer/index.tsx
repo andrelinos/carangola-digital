@@ -51,7 +51,7 @@ export function Footer() {
                 {/* Links de Política e Termos movidos para cá */}
                 <Link
                   variant="footer"
-                  href="/policita-de-privacidade"
+                  href="/politica-de-privacidade"
                   className="text-blue-200 transition-colors hover:text-white"
                 >
                   Política de privacidade
