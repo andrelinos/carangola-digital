@@ -3,24 +3,23 @@ import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  type PlanTypeProps,
-  plansBusinessConfig,
-} from '@/configs/plans-business'
+  BUSINESS_PLAN_KEYS,
+  type BusinessPlansMap,
+} from '@/configs/plans-business-schema'
 import { formatCentsBRL } from '@/configs/plans-scheduling'
-
-const BUSINESS_PLAN_ORDER: readonly PlanTypeProps[] = [
-  'free',
-  'basic',
-  'pro',
-  'master',
-] as const
 
 function formatQuantity(value: number, singular: string, plural: string): string {
   if (value === -1) return `${plural} ilimitados`
   return `${value} ${value === 1 ? singular : plural}`
 }
 
-export function BusinessPlansSpotlight() {
+interface BusinessPlansSpotlightProps {
+  plansMap: BusinessPlansMap
+}
+
+export function BusinessPlansSpotlight({
+  plansMap,
+}: BusinessPlansSpotlightProps) {
   return (
     <section
       id="planos-empresas"
@@ -43,9 +42,9 @@ export function BusinessPlansSpotlight() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {BUSINESS_PLAN_ORDER.map(key => {
-            const plan = plansBusinessConfig[key]
-            const tag = 'tag' in plan ? plan.tag : undefined
+          {BUSINESS_PLAN_KEYS.map(key => {
+            const plan = plansMap[key]
+            const tag = plan.tag
             const isHighlighted = plan.popular || key === 'pro'
 
             return (

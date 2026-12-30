@@ -1,24 +1,12 @@
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth/next'
-import {
-  type PlanItemProps,
-  type PlanTypeProps,
-  plansBusinessConfig,
-} from '@/configs/plans-business'
+import type { PlanItemProps, PlanTypeProps } from '@/configs/plans-business'
 import { authOptions } from '@/lib/auth'
+import { getBusinessPlansConfig } from '@/lib/business/plans-store'
 import { db } from '@/lib/firebase'
 import { getPlanStatus } from '@/utils/get-plan-status'
 import { CurrentPlan } from './components/current-plan'
 import { ManagePlans } from './components/manage-plans'
-
-const plansArray: PlanItemProps[] = Object.entries(plansBusinessConfig)
-  .filter(([name]) => name !== 'master')
-  .map(([name, config]) => ({
-    name: name as Exclude<PlanTypeProps, 'master'>,
-    activeSocialMedias: Object.values(config.socialMedias).filter(Boolean)
-      .length,
-    ...config,
-  }))
 
 /** Calcula o preço de upgrade com 80% do crédito de pro-rata */
 function calcUpgradePrice(
@@ -53,8 +41,20 @@ export default async function Plans() {
   // ── Busca dados frescos do Firestore ──────────────────────────────────────
   // NÃO usamos a sessão para dados de plano, pois o webhook do Asaas atualiza
   // o Firestore diretamente e a sessão só é renovada no próximo login.
-  const userDoc = await db.collection('users').doc(user.id).get()
+  const [userDoc, dynamicBusinessPlans] = await Promise.all([
+    db.collection('users').doc(user.id).get(),
+    getBusinessPlansConfig(),
+  ])
   const userData = userDoc.data()
+
+  const plansArray = Object.entries(dynamicBusinessPlans)
+    .filter(([name]) => name !== 'master')
+    .map(([name, config]) => ({
+      name: name as Exclude<PlanTypeProps, 'master'>,
+      activeSocialMedias: Object.values(config.socialMedias).filter(Boolean)
+        .length,
+      ...config,
+    })) as unknown as PlanItemProps[]
 
   // Suporta tanto a estrutura nova (profiles nested) quanto dados legados
   const planActive =
@@ -68,7 +68,7 @@ export default async function Plans() {
   } as any)
 
   const currentPlanConfig =
-    plansBusinessConfig[planStatus.planType as keyof typeof plansBusinessConfig]
+    dynamicBusinessPlans[planStatus.planType as PlanTypeProps]
   const currentPrice = currentPlanConfig?.price ?? 0
   const currentPlanTitle =
     currentPlanConfig?.title ?? planStatus.planType.toUpperCase()
@@ -93,9 +93,9 @@ export default async function Plans() {
     const proPlan = plansArray.find(p => p.name === 'pro')
     if (proPlan) {
       const upgradePrice = calcUpgradePrice(
-        plansBusinessConfig.basic.price,
+        dynamicBusinessPlans.basic.price,
         planExpiresAt,
-        plansBusinessConfig.pro.price
+        dynamicBusinessPlans.pro.price
       )
       visiblePlans = [{ ...proPlan, upgradePrice }]
     }

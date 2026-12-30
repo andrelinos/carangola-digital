@@ -3,6 +3,7 @@ import { getFeaturedProfiles } from '@/actions/business/get-featured-profiles'
 // import { getLatestPublicProfiles } from '@/actions/business/get-latest-public-profiles'
 import { getLatestPublicProperties } from '@/actions/properties/get-latest-public-properties'
 import { WebsiteJsonLd } from '@/components/seo/website-json-ld'
+import { getBusinessPlansConfig } from '@/lib/business/plans-store'
 import { trackServerEvent } from '@/lib/mixpanel'
 import { getSchedulingPlansConfig } from '@/lib/scheduling/plans-store'
 import { BusinessCTA } from './_components/business-cta'
@@ -33,11 +34,13 @@ export default async function Home() {
     page: 'home_portal',
   })
 
-  const [featuredProfiles, properties, schedulingPlans] = await Promise.all([
-    getFeaturedProfiles(),
-    getLatestPublicProperties(),
-    getSchedulingPlansConfig(),
-  ])
+  const [featuredProfiles, properties, businessPlans, schedulingPlans] =
+    await Promise.all([
+      getFeaturedProfiles(),
+      getLatestPublicProperties(),
+      getBusinessPlansConfig(),
+      getSchedulingPlansConfig(),
+    ])
 
   return (
     <div className="bg-background min-h-screen w-full">
@@ -56,7 +59,7 @@ export default async function Home() {
 
         <ServicesCTA />
 
-        <BusinessPlansSpotlight />
+        <BusinessPlansSpotlight plansMap={businessPlans} />
 
         <SchedulingSpotlight plansMap={schedulingPlans} />
 

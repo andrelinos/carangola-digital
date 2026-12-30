@@ -256,6 +256,19 @@ export function DashboardSidebar({ isAdmin }: { isAdmin?: boolean }) {
                 <Button
                   className={cn(
                     baseClasses,
+                    pathname.startsWith('/dashboard/business/planos-admin')
+                      ? activeClasses
+                      : inactiveClasses
+                  )}
+                  onClick={() => goToPath('/dashboard/business/planos-admin')}
+                  variant="ghost"
+                >
+                  <SlidersHorizontal className="size-5" />
+                  <span>Planos Empresas</span>
+                </Button>
+                <Button
+                  className={cn(
+                    baseClasses,
                     pathname.startsWith('/dashboard/agendamento/planos-admin')
                       ? activeClasses
                       : inactiveClasses

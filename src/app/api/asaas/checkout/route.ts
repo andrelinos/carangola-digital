@@ -19,10 +19,7 @@ import { Timestamp } from 'firebase-admin/firestore'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import type { AsaasSubscriptionCycle } from '@/_types/asaas'
-import {
-  type PlanTypeProps,
-  plansBusinessConfig,
-} from '@/configs/plans-business'
+import type { PlanTypeProps } from '@/configs/plans-business'
 import {
   asaasFetch,
   createAsaasCheckout,
@@ -30,6 +27,7 @@ import {
   updateAsaasCustomer,
 } from '@/lib/asaas'
 import { authOptions } from '@/lib/auth'
+import { getBusinessPlansConfig } from '@/lib/business/plans-store'
 import { db } from '@/lib/firebase'
 
 interface CheckoutRequestBody {
@@ -116,7 +114,8 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const planConfig = plansBusinessConfig[planType]
+  const dynamicBusinessPlans = await getBusinessPlansConfig()
+  const planConfig = dynamicBusinessPlans[planType]
 
   if (!planConfig) {
     return NextResponse.json({ error: 'Plano inválido' }, { status: 400 })
